@@ -77,19 +77,9 @@
       "detail": "Use the RTX 2060 SUPER for the next round of training."
     },
     {
-      "id": "gpu-review", "date": "2026-12-08", "actor": "opus", "kind": "work",
-      "title": "Check how much memory the host can spare",
-      "detail": "Recommend 24 GB for the training VM to leave headroom for other VMs."
-    },
-    {
-      "id": "gpu-memory-choice", "date": "2026-12-08", "actor": "kevin", "kind": "decision",
-      "title": "Choose 24 GB for the VM",
-      "detail": "Leave memory available for other services on the host."
-    },
-    {
       "id": "gpu-vm-ready", "date": "2026-12-08", "actor": "opus", "kind": "work",
-      "title": "Resize and restart the VM",
-      "detail": "Give the training VM 24 GB of memory and bring it back online."
+      "title": "Make room for the GPU job",
+      "detail": "Gave the machine with the GPU more memory, without starving everything else on the home server."
     },
     {
       "id": "v2-clean-plateau", "date": "2026-12-08", "actor": "sol", "kind": "work", "runId": "v2-clean",

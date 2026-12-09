@@ -529,7 +529,8 @@ function ago(iso) {
 }
 function hours(a, b) {
   const h = (new Date(b) - new Date(a)) / 3.6e6
-  return h < 1 ? `${Math.round(h * 60)} minutes` : `${h.toFixed(h < 10 ? 1 : 0)} hours`
+  const m = Math.max(1, Math.round(h * 60))
+  return h < 1 ? `${m} minute${m === 1 ? '' : 's'}` : `${h.toFixed(h < 10 ? 1 : 0)} hours`
 }
 function niceStep(range, n) {
   const raw = range / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p
