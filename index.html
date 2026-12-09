@@ -66,6 +66,11 @@ a { color: var(--blue-text); text-underline-offset: 0.15em; }
 .num { font-variant-numeric: tabular-nums; }
 .blue { color: var(--blue-text); font-weight: 600; }
 .green { color: var(--green); font-weight: 600; }
+.hl { background: linear-gradient(transparent 60%, var(--yellow-wash) 60%); padding: 0 0.05em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+a { text-decoration-color: color-mix(in srgb, var(--blue) 45%, transparent); text-decoration-thickness: 2px; }
+a:hover { text-decoration-color: var(--blue); }
+.who-opus { box-shadow: inset 0 -2px 0 var(--yellow); }
+.who-sol { box-shadow: inset 0 -2px 0 var(--green-soft); }
 .tapped { background: var(--yellow-wash); box-shadow: inset 0 -0.2em 0 var(--yellow); font-weight: 600; padding: 0 0.1em; }
 code, .tok { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
@@ -255,6 +260,7 @@ figcaption { font-size: 0.92rem; color: var(--quiet); margin-top: 0.7rem; max-wi
 .chip .sw.focus { border-top-color: var(--blue); }
 .chip[aria-pressed="false"] .sw { border-top-style: dotted; opacity: 0.6; }
 .chip.main { font-weight: 650; }
+.runs-more { list-style: none; padding: 0.9rem 0 0; border: 0; }
 .chip.more { border-style: dashed; color: var(--quiet); }
 .readout.tall { min-height: 3em; }
 .brush-row { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.5rem; }
@@ -300,7 +306,7 @@ footer p { max-width: 40rem; }
 <header>
   <h1>Teaching a keyboard Kinyarwanda</h1>
   <p class="byline">By Kevin Gatera</p>
-  <p class="lede">I'm teaching FUTO Keyboard, an open-source Android keyboard that runs entirely on the phone, to predict and autocorrect Kinyarwanda. This page follows the training as it happens and explains how it works.</p>
+  <p class="lede">I'm teaching FUTO Keyboard, an open-source Android keyboard that runs entirely on the phone, to <span class="hl">predict and autocorrect Kinyarwanda</span>. Follow the training live, and see how it works.</p>
   <div class="status" id="status" aria-live="polite"><p class="quiet">Loading the latest training data.</p></div>
   <noscript><p>The live tracker needs JavaScript. The raw data is in <a href="runs.json">runs.json</a> and <a href="events.json">events.json</a>.</p></noscript>
 </header>
@@ -321,7 +327,7 @@ footer p { max-width: 40rem; }
   </div>
   <div class="runs">
     <h2>Every run so far</h2>
-    <p class="quiet" style="font-size:0.95rem;margin:0">Tap a run to make it the main line in the chart. Runs that were thrown out stay here with the reason.</p>
+    <p class="quiet" style="font-size:0.95rem;margin:0">Tap a run to chart it. Thrown-out runs keep their reason.</p>
     <ol id="runs"></ol>
   </div>
 </section>
@@ -334,7 +340,7 @@ footer p { max-width: 40rem; }
   <div class="ex">
     <div class="a prose">
       <h2>What is the keyboard guessing?</h2>
-      <p>When you type, three guesses sit in a strip above the keys:</p>
+      <p>As you type, three guesses sit above the keys:</p>
     </div>
     <figure>
       <div class="phone" aria-label="A phone keyboard with three suggestions above the keys">
@@ -345,15 +351,15 @@ footer p { max-width: 40rem; }
       <figcaption>An illustration. The best guess sits in the middle.</figcaption>
     </figure>
     <div class="b prose">
-      <p>FUTO Keyboard makes those guesses with a small language model that runs on the phone, so what you type stays on the phone. It ships a model for English. There isn't one for Kinyarwanda, so I'm training one.</p>
+      <p>A small language model makes them on the phone, so your typing never leaves it. FUTO ships one for English. <span class="hl">Kinyarwanda has none, so I'm training one.</span></p>
     </div>
   </div>
 
   <div class="ex">
     <div class="a prose">
       <h2>Why is Kinyarwanda hard?</h2>
-      <p>Millions of people speak it, but there isn't much clean Kinyarwanda text online to learn from. Its words are long and built from many parts, so one word can carry who, when and to whom.</p>
-      <p>The model also reads text as pieces called tokens, from a fixed vocabulary of 15,008 pieces that was built from English. Here is how that vocabulary really cuts up a few words:</p>
+      <p>Millions speak it, but there's little clean Kinyarwanda text online. And its words are long: <span class="hl">one word can carry who, when and to whom.</span></p>
+      <p>The model reads text in pieces called tokens, from 15,008 pieces built for English. Here's how it really cuts up a few words:</p>
     </div>
     <figure>
       <div class="words">
@@ -363,7 +369,7 @@ footer p { max-width: 40rem; }
         <div class="word"><b>murakoze</b><span class="pieces"><span>mur</span><span>a</span><span>ko</span><span>ze</span><span class="end">␣</span><em>5</em></span></div>
         <div class="word"><b>mwaramutse</b><span class="pieces"><span>m</span><span>war</span><span>a</span><span>mut</span><span>se</span><span class="end">␣</span><em>6</em></span></div>
       </div>
-      <figcaption>English words come out whole. Kinyarwanda comes out in scraps, so guessing mwaramutse (good morning) means getting six pieces right in a row. The ␣ marks the end of a word.</figcaption>
+      <figcaption>English comes out whole, Kinyarwanda in scraps: mwaramutse (good morning) takes six right guesses in a row. ␣ marks the end of a word.</figcaption>
       <div class="try">
         <label for="tok-in">Try a word or two</label>
         <input id="tok-in" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="ndagukunda">
@@ -376,8 +382,8 @@ footer p { max-width: 40rem; }
   <div class="ex">
     <div class="a prose">
       <h2>How does a model learn to guess?</h2>
-      <p>This one is a tiny GPT: 36 million numbers in 8 layers. It does one job. Given the text so far, it scores every token that could come next.</p>
-      <p>To train it, we show it real text, hide the next token and ask for a guess. We measure how surprised it was by the right answer, which is called the loss, and nudge its numbers so it's a little less surprised next time. Try it with a toy that only knows four places:</p>
+      <p>It's a tiny GPT, 36 million numbers in 8 layers, with one job: score every token that could come next.</p>
+      <p>Training shows it real text, hides the next token and asks for a guess. How surprised it is by the answer is <span class="hl">the loss</span>. Each step nudges the numbers so it's a little less surprised. Try it on a toy that knows four places:</p>
     </div>
     <figure>
       <div class="toy" id="toy">
@@ -392,22 +398,22 @@ footer p { max-width: 40rem; }
       <figcaption>The sentence means "Tomorrow I'll come and visit you in ___". The right answer here is <span class="green">Kigali</span>.</figcaption>
     </figure>
     <div class="b prose">
-      <p>That is the real arithmetic at a scale of four. The training run repeats it on batches of real sentences tens of thousands of times, and the <span class="blue">blue line</span> at the top of this page is the same loss, averaged.</p>
+      <p>That's the real arithmetic, at a scale of four. Training repeats it tens of thousands of times on real sentences. The <span class="blue">blue line</span> in the chart above is that same loss.</p>
     </div>
   </div>
 
   <div class="ex">
     <div class="a prose">
       <h2>Why start from English?</h2>
-      <p>A model that starts from random numbers needs far more text than clean Kinyarwanda can offer. So this one starts from FUTO's finished English keyboard model, which already knows a lot about how typed text behaves.</p>
-      <p>About 8% of the training text stays English so it doesn't forget. It also keeps the English vocabulary, scraps and all, because the keyboard's native code is built around that exact vocabulary.</p>
+      <p>Starting from scratch needs far more text than Kinyarwanda has. So it starts from FUTO's English model, which already knows how typed text behaves.</p>
+      <p>It keeps the English vocabulary, scraps and all, because the keyboard is built around it.</p>
     </div>
   </div>
 
   <div class="ex">
     <div class="a prose">
       <h2>How does it learn typos?</h2>
-      <p>Autocorrect needs examples of mistakes, and nobody publishes their typos. So we make them, by damaging real words the way thumbs do:</p>
+      <p>Autocorrect needs mistakes to learn from, and nobody publishes their typos. So we damage real words the way thumbs do:</p>
     </div>
     <figure>
       <dl class="damage">
@@ -423,23 +429,23 @@ footer p { max-width: 40rem; }
         <span class="to">writes</span>
         <span class="r">murakoze</span>
       </div>
-      <figcaption>The model sees the sentence so far, then the <span class="tapped">tapped letters</span> between two marker tokens, and learns to write the <span class="green">word that was meant</span>. Marker names simplified.</figcaption>
+      <figcaption>It sees the sentence, the <span class="tapped">tapped letters</span> between two markers, and learns to write the <span class="green">word that was meant</span>. Marker names simplified.</figcaption>
     </figure>
   </div>
 
   <div class="ex">
     <div class="a prose">
       <h2>The first version lost to a dictionary</h2>
-      <p>Before any model, the keyboard got a plain Kinyarwanda dictionary with common word pairs, built from Wikipedia. That is what's on the keyboard today.</p>
-      <p>Version 1 of the model trained on 3.1 million words from Kinyarwanda Wikipedia and a parallel corpus. It lost: the dictionary's word pairs made better suggestions. And some test phrases had also appeared in its training text, so even its own score was too kind.</p>
+      <p>Before any model, the keyboard got a plain Kinyarwanda dictionary built from Wikipedia. It's still what's on the keyboard today.</p>
+      <p>Version 1 trained on 3.1 million words and lost to it. Worse, some test phrases had leaked into its training text, so even its own score was too kind.</p>
     </div>
   </div>
 
   <div class="ex">
     <div class="a prose">
       <h2>Making the test honest</h2>
-      <p>Version 2 trains on 63.2 million words in 3.17 million sentences from two public web collections, MADLAD-400 and FineWeb-2.</p>
-      <p>The text is split by whole web page, so each page goes entirely to <span class="blue">training</span> or entirely to <span class="green">testing</span>. Then any test sentence that shares many 8-word runs with training text is removed:</p>
+      <p>Version 2 trains on 63 million words from two public web collections, MADLAD-400 and FineWeb-2.</p>
+      <p>Each web page goes wholly to <span class="blue">training</span> or wholly to <span class="green">testing</span>, and test sentences that repeat 8-word runs from training are dropped:</p>
     </div>
     <figure>
       <div class="pages" aria-hidden="true" id="pages"></div>
@@ -447,22 +453,22 @@ footer p { max-width: 40rem; }
         <div class="line trainl" id="l-train"></div>
         <div class="line testl" id="l-test"></div>
       </div>
-      <figcaption>Splitting by page stops a copied paragraph from landing on both sides. The struck-out test sentence repeats eight words of a training sentence, so it goes.</figcaption>
+      <figcaption>A copied paragraph can't land on both sides. The struck-out sentence repeats eight training words, so it goes.</figcaption>
     </figure>
   </div>
 
   <div class="ex">
     <div class="a prose">
       <h2>Getting it onto a phone</h2>
-      <p>On the phone the model is stored at 8 bits per number, a file of about 38 MB. Its guesses are merged with the dictionary's, and the keyboard gives the pair 350 milliseconds to answer.</p>
-      <p>The scores in the chart are a guide, not the verdict. The final test is the real keyboard in an Android emulator, typing the same text twice: once with the dictionary alone and once with the dictionary plus the model.</p>
+      <p>On the phone the model is a 38 MB file. Its guesses merge with the dictionary's, and the pair gets 350 milliseconds to answer.</p>
+      <p>The chart is a guide. The verdict is the real keyboard in an Android emulator, typing the same text with and without the model. Version 2 won: the right next word made the top three <span class="hl">21% of the time, up from 15%</span>.</p>
     </div>
   </div>
 
   <div class="ex">
     <div class="a prose">
       <h2>What's next</h2>
-      <p>A style fine-tune: a short extra round of training on about 1,500 of my own messages, run on a home GPU, to see if the keyboard can pick up how I actually write. The messages stay private. Those runs will show up in the chart and run list as they start.</p>
+      <p>Version 2 goes on my phone. Next, the keyboard <span class="hl">switches models word by word</span>, so English and Kinyarwanda each get their own, and both get tuned for chat and typos. New runs show up in the chart as they start.</p>
     </div>
   </div>
 </section>
@@ -470,9 +476,9 @@ footer p { max-width: 40rem; }
 <section class="people" aria-labelledby="who">
   <div class="prose">
     <h2 id="who">Who did what</h2>
-    <p>Three of us worked on this. I set the direction and made the calls. Claude Opus planned the work, reviewed it, accepted or rejected results and handled the infrastructure. A GPT model we call Sol built the data pipelines, ran the training and wrote the evaluations.</p>
+    <p>Three of us. I set the direction and made the calls. <span class="who-opus">Claude Opus</span> planned, reviewed and ran the infrastructure. <span class="who-sol">GPT Sol</span> built the data, trained the models and wrote the tests.</p>
   </div>
-  <p class="hint" id="cast-hint">Tap a name to hide or show their events. Tap an event to read more.</p>
+  <p class="hint" id="cast-hint">Tap a name to filter, or an event to open it.</p>
   <div class="cast" id="cast" role="group" aria-label="Show events by"></div>
   <p><button class="btn small" id="tl-open" type="button">Open all</button></p>
   <div id="timeline"></div>
@@ -507,13 +513,13 @@ const SUITE = {
   'style-test-completion': ['Finishing a word in my messages, final test', 'A second held-back set, checked once at the end.']
 }
 const COLORS = {blue: 'var(--blue)', yellow: 'var(--yellow)', green: 'var(--green)'}
-const KIND = {decision: 'decided', work: 'did the work', shipped: 'shipped', rejected: 'rejected', false_start: 'false start', pending: 'still to do'}
+const KIND = {decision: 'decided', work: 'did it', shipped: 'shipped it', rejected: 'turned it down', false_start: 'hit a snag', pending: 'up next'}
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const state = {
   runs: [], events: null, latest: null, fetched: null, failed: false,
   focus: null, visible: new Set(), zoom: null, pick: null,
-  hiddenActors: new Set(), width: 0, moreChips: false
+  hiddenActors: new Set(), width: 0, moreChips: false, moreRuns: false
 }
 
 const lower = s => String(s || '').replace(/^([A-Z])(?=[a-z])/, c => c.toLowerCase())
@@ -609,7 +615,9 @@ function spark(run) {
 }
 function renderRuns() {
   const cand = candidateId()
-  $('#runs').innerHTML = state.runs.slice().reverse().map(run => {
+  const kept = run => !DISCARDED.has(run.status) || run.id === state.focus
+  const hiddenRuns = state.runs.filter(run => !kept(run)).length
+  $('#runs').innerHTML = state.runs.slice().reverse().filter(run => state.moreRuns || kept(run)).map(run => {
     const live = run.status === 'running' && !stale(run)
     const label = live ? 'Training now' : stale(run) ? 'No new steps lately' : (STATUS[run.status] || human(run.status))
     const end = run.endedAt || run.lastStepAt
@@ -632,7 +640,7 @@ function renderRuns() {
     return hasMetrics(run)
       ? `<li class="${cls}"><button type="button" data-run="${esc(run.id)}" aria-pressed="${run.id === state.focus}">${body}</button></li>`
       : `<li class="${cls}"><div class="static">${body}</div></li>`
-  }).join('')
+  }).join('') + (hiddenRuns ? `<li class="runs-more"><button type="button" class="btn small" data-more-runs>${state.moreRuns ? 'Hide thrown-out runs' : `Show ${hiddenRuns} thrown-out runs`}</button></li>` : '')
 }
 
 /* Run toggles above the chart */
@@ -1122,6 +1130,7 @@ function setFocus(id, scroll) {
   if (scroll) $('#chart-title').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'})
 }
 $('#runs').addEventListener('click', e => {
+  if (e.target.closest('button[data-more-runs]')) { state.moreRuns = !state.moreRuns; renderRuns(); return }
   const b = e.target.closest('button[data-run]')
   if (b) setFocus(b.dataset.run, innerWidth < 1100)
 })
@@ -1168,7 +1177,7 @@ function renderTimeline() {
     const a = actors[it.actor] || {name: human(it.actor)}
     const run = runById(it.runId)
     const link = hasMetrics(run) ? `<button class="link" type="button" data-run="${esc(it.runId)}">Show ${esc(run.title)} in the chart</button>` : ''
-    return `<li class="ev ${esc(it.kind)}" data-actor="${esc(it.actor)}">${shape(a)}<details class="ev-body" data-id="${esc(it.id)}"${open.has(it.id) ? ' open' : ''}><summary><span class="ev-title">${esc(it.title)}<span class="more">more</span></span><span class="ev-who">${esc(a.name)}, ${esc(KIND[it.kind] || lower(human(it.kind)))}</span></summary><p class="ev-detail">${esc(it.detail)}</p>${link}</details></li>`
+    return `<li class="ev ${esc(it.kind)}" data-actor="${esc(it.actor)}">${shape(a)}<details class="ev-body" data-id="${esc(it.id)}"${open.has(it.id) ? ' open' : ''}><summary><span class="ev-title">${esc(it.title)}<span class="more">more</span></span><span class="ev-who">${it.kind === 'pending' ? 'Up next' : `${esc(a.subject || a.name)} ${esc(KIND[it.kind] || lower(human(it.kind)))}`}</span></summary><p class="ev-detail">${esc(it.detail)}</p>${link}</details></li>`
   }).join('')}</ol></div>`).join('')
   applyFilter()
 }

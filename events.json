@@ -6,125 +6,125 @@
     "next": "Install version 2 on my phone and use it day to day."
   },
   "actors": {
-    "kevin": {"name": "Me", "role": "Direction and decisions", "shape": "circle", "color": "blue"},
+    "kevin": {"name": "Me", "subject": "I", "role": "Direction and decisions", "shape": "circle", "color": "blue"},
     "opus": {"name": "Claude Opus", "role": "Planning, review and infrastructure", "shape": "square", "color": "yellow"},
-    "sol": {"name": "GPT Sol", "role": "Data, training and evaluation", "shape": "diamond", "color": "green"}
+    "sol": {"name": "GPT Sol", "role": "Data, training and testing", "shape": "diamond", "color": "green"}
   },
   "events": [
     {
       "id": "dictionary-direction", "date": "2026-12-07", "actor": "kevin", "kind": "decision",
       "title": "Start with a dictionary",
-      "detail": "Kinyarwanda suggestions were poor. A dictionary would give the keyboard useful words even before it had a model."
+      "detail": "Kinyarwanda suggestions were poor. A dictionary helps before any model exists."
     },
     {
       "id": "dictionary-built", "date": "2026-12-07T21:46:53-05:00", "actor": "sol", "kind": "work",
-      "title": "Build the typing dictionary",
-      "detail": "Kinyarwanda Wikipedia supplied words and word pairs for the keyboard."
+      "title": "Build the dictionary",
+      "detail": "Words and word pairs from Kinyarwanda Wikipedia."
     },
     {
       "id": "dictionary-shipped", "date": "2026-12-07", "actor": "opus", "kind": "shipped",
       "title": "Ship the dictionary",
-      "detail": "After review, the dictionary went into the keyboard fork."
+      "detail": "Reviewed and added to my keyboard."
     },
     {
       "id": "predictor-direction", "date": "2026-12-07", "actor": "kevin", "kind": "decision",
-      "title": "Give the keyboard a predictor",
-      "detail": "Use the English keyboard model as a starting point and prioritize English, Kinyarwanda and French."
+      "title": "Add a predictor",
+      "detail": "Start from the English model. Language order: English, Kinyarwanda, French."
     },
     {
       "id": "warm-start-plan", "date": "2026-12-07", "actor": "opus", "kind": "work", "runId": "v1",
-      "title": "Keep the English starting point",
-      "detail": "Adapt the existing model and vocabulary so the result fits the same keyboard."
+      "title": "Build on the English model",
+      "detail": "Reuse its model and vocabulary so the result fits the same keyboard."
     },
     {
       "id": "v1-build", "date": "2026-12-07T22:42:05-05:00", "actor": "sol", "kind": "work", "runId": "v1",
-      "title": "Implement the first predictor",
-      "detail": "The first version used 3.1 million words from Wikipedia and a parallel corpus."
+      "title": "Train version 1",
+      "detail": "3.1 million words from Wikipedia and a parallel corpus."
     },
     {
       "id": "v1-rejected", "date": "2026-12-07", "actor": "opus", "kind": "rejected", "runId": "v1",
-      "title": "Keep the dictionary in use",
-      "detail": "The predictor lost to the dictionary’s word-pair suggestions. Some evaluation phrases also appeared in training."
+      "title": "Keep the dictionary",
+      "detail": "Version 1 lost to the dictionary, and some test phrases had leaked into its training text."
     },
     {
       "id": "v2-rate-limit", "date": "2026-12-08", "actor": "sol", "kind": "false_start", "runId": "v2-rate-limit",
       "title": "Restart after a rate limit",
-      "detail": "A service returned HTTP 429 during the job. Work resumed after the interruption."
+      "detail": "A service refused requests mid-job. Work picked up again afterwards."
     },
     {
       "id": "v2-invalid", "date": "2026-12-08", "actor": "opus", "kind": "false_start", "runId": "v2-first",
-      "title": "Discard the first v2 results",
-      "detail": "A line-splitting bug changed the training examples, and repeated text overlapped with the test set."
+      "title": "Throw out the first version 2",
+      "detail": "A bug mangled the training lines, and some test text leaked in."
     },
     {
       "id": "v2-clean-data", "date": "2026-12-08T06:50:48-05:00", "actor": "sol", "kind": "work", "runId": "v2-clean",
-      "title": "Rebuild the data and train again",
-      "detail": "Version 2 uses 63.2 million words across 3.17 million Kinyarwanda sentences from MADLAD-400 and FineWeb-2. About 8% of the training mix is English."
+      "title": "Rebuild the data, train again",
+      "detail": "63 million words from MADLAD-400 and FineWeb-2, with about 8% English."
     },
     {
       "id": "style-direction", "date": "2026-12-08", "actor": "kevin", "kind": "decision",
       "title": "Try learning my texting style",
-      "detail": "Use a small set of my own messages to see if the keyboard can better match how I write."
+      "detail": "Can my own messages teach it how I write?"
     },
     {
       "id": "style-data", "date": "2026-12-08T12:15:53-05:00", "actor": "sol", "kind": "work",
-      "title": "Prepare the style examples",
-      "detail": "The style experiment uses about 1,500 of my own messages. The messages stay private."
+      "title": "Prepare my messages",
+      "detail": "About 1,500 of them. They stay private."
     },
     {
       "id": "gpu-direction", "date": "2026-12-08", "actor": "kevin", "kind": "decision",
-      "title": "Move the style experiment to the home GPU",
-      "detail": "Use the RTX 2060 SUPER for the next round of training."
+      "title": "Move to my home GPU",
+      "detail": "An RTX 2060 SUPER for the next rounds."
     },
     {
       "id": "gpu-vm-ready", "date": "2026-12-08", "actor": "opus", "kind": "work",
-      "title": "Make room for the GPU job",
-      "detail": "Gave the machine with the GPU more memory, without starving everything else on the home server."
+      "title": "Make room for the GPU",
+      "detail": "More memory for the GPU machine, without starving the rest of the home server."
     },
     {
       "id": "v2-clean-plateau", "date": "2026-12-08", "actor": "sol", "kind": "work", "runId": "v2-clean",
-      "title": "Pause when the clean run stops improving",
-      "detail": "At step 54,000, the trainer stopped its first phase after eight checks without enough improvement in held-out loss."
+      "title": "Pause when it stops improving",
+      "detail": "At step 54,000, after eight checks in a row without real progress."
     },
     {
       "id": "v2-clean-resume", "date": "2026-12-08", "actor": "sol", "kind": "work", "runId": "v2-clean",
-      "title": "Resume with smaller updates",
-      "detail": "The next phase resumed from the saved checkpoint at one-third of the original learning rate."
+      "title": "Resume with smaller steps",
+      "detail": "Picked up from the saved checkpoint at a third of the learning rate."
     },
     {
       "id": "gpu-style", "date": "2026-12-08", "actor": "sol", "kind": "work", "runId": "style",
-      "title": "Fine-tune on my texting style",
-      "detail": "On the GPU, about 17 times faster than the CPU. It got a few more of my next words right, too few to trust, and dipped slightly on general Kinyarwanda."
+      "title": "Tune on my texting style",
+      "detail": "17 times faster on the GPU. It got a few more of my words right, too few to trust, and slipped on general Kinyarwanda."
     },
     {
       "id": "style-decision", "date": "2026-12-09", "actor": "opus", "kind": "decision", "runId": "style",
       "title": "Keep version 2",
-      "detail": "The style model isn't shipped. A useful style tune needs far more of my own typing than one chat export."
+      "detail": "A real style tune needs far more of my typing than one chat export."
     },
     {
       "id": "v2-keyboard-test", "date": "2026-12-09", "actor": "sol", "kind": "work", "runId": "v2-clean",
       "title": "Version 2 beats the dictionary",
-      "detail": "On a real keyboard in an emulator, with 1,200 paired inputs, the right next word showed up in the three suggestions 20.7% of the time, up from 14.7% with the dictionary alone. For finishing a word it rose from 43.0% to 50.7%."
+      "detail": "On a real keyboard, the right next word made the top three 21% of the time, up from 15%. Finished words: 51%, up from 43%."
     },
     {
       "id": "v2-accept", "date": "2026-12-09", "actor": "opus", "kind": "decision", "runId": "v2-clean",
       "title": "Accept version 2",
-      "detail": "It goes on my phone as an add-on model next to the dictionary. The keyboard falls back to the dictionary whenever the model is too slow."
+      "detail": "It joins the dictionary on my phone. If it's ever too slow, the dictionary answers alone."
     },
     {
       "id": "v3-experiments", "date": "2026-12-09", "actor": "sol", "kind": "work", "runId": "v3-two-teachers",
       "title": "Try to win English back",
-      "detail": "Version 2 forgot most of its English. Eighteen GPU experiments tried more English, the English model as a teacher, everyday sentences, Kinyarwanda word pieces and typo practice. The best one brought English almost all the way back, but finished Kinyarwanda words a little less often than version 2."
+      "detail": "Version 2 forgot most of its English. The best of eighteen GPU experiments got English nearly back, but finished Kinyarwanda words a little less often."
     },
     {
       "id": "v3-decision", "date": "2026-12-09", "actor": "opus", "kind": "decision", "runId": "v3-two-teachers",
-      "title": "Keep version 2 for now",
-      "detail": "The keyboard only runs the Kinyarwanda model while I'm typing Kinyarwanda, so its English matters less than it looked. Version 2 stays the model to beat."
+      "title": "Keep version 2",
+      "detail": "The Kinyarwanda model only runs while I type Kinyarwanda, so its English barely matters."
     },
     {
       "id": "phone-testing", "date": null, "actor": "kevin", "kind": "pending",
       "title": "Try it on my phone",
-      "detail": "Install version 2 and use it day to day, mixing Kinyarwanda, English and French."
+      "detail": "Daily use, mixing Kinyarwanda, English and French."
     }
   ]
 }
