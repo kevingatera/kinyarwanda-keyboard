@@ -3,7 +3,7 @@
   "current": {
     "shipped": {"id": "dictionary", "title": "Kinyarwanda dictionary", "status": "shipped"},
     "candidateRunId": "v2-clean",
-    "next": "Compare the GPU style tune with the clean CPU checkpoint, then try the strongest candidate on a phone."
+    "next": "Test version 2 on a real keyboard against the dictionary, then on my phone."
   },
   "actors": {
     "kevin": {"name": "Me", "role": "Direction and decisions", "shape": "circle", "color": "blue"},
@@ -102,9 +102,14 @@
       "detail": "The next phase resumed from the saved checkpoint at one-third of the original learning rate."
     },
     {
-      "id": "gpu-style", "date": "2026-12-08", "actor": "sol", "kind": "work",
-      "title": "Set up the GPU style fine-tune",
-      "detail": "Compare style accuracy and general Kinyarwanda accuracy before picking a checkpoint."
+      "id": "gpu-style", "date": "2026-12-08", "actor": "sol", "kind": "work", "runId": "style",
+      "title": "Fine-tune on my texting style",
+      "detail": "On the GPU, about 17 times faster than the CPU. It got a few more of my next words right, too few to trust, and dipped slightly on general Kinyarwanda."
+    },
+    {
+      "id": "style-decision", "date": "2026-12-09", "actor": "opus", "kind": "decision", "runId": "style",
+      "title": "Keep version 2",
+      "detail": "The style model isn't shipped. A useful style tune needs far more of my own typing than one chat export."
     },
     {
       "id": "phone-testing", "date": null, "actor": "sol", "kind": "pending",
