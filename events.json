@@ -6,7 +6,7 @@
     "next": "Compare the GPU style tune with the clean CPU checkpoint, then try the strongest candidate on a phone."
   },
   "actors": {
-    "kevin": {"name": "Kevin Gatera", "role": "Direction and decisions", "shape": "circle", "color": "blue"},
+    "kevin": {"name": "Me", "role": "Direction and decisions", "shape": "circle", "color": "blue"},
     "opus": {"name": "Claude Opus", "role": "Planning, review and infrastructure", "shape": "square", "color": "yellow"},
     "sol": {"name": "GPT Sol", "role": "Data, training and evaluation", "shape": "diamond", "color": "green"}
   },
@@ -69,7 +69,7 @@
     {
       "id": "style-data", "date": "2026-12-08T12:15:53-05:00", "actor": "sol", "kind": "work",
       "title": "Prepare the style examples",
-      "detail": "The style experiment uses about 1,500 of Kevin’s own messages. The messages stay private."
+      "detail": "The style experiment uses about 1,500 of my own messages. The messages stay private."
     },
     {
       "id": "gpu-direction", "date": "2026-12-08", "actor": "kevin", "kind": "decision",
