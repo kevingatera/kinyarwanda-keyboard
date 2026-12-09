@@ -768,6 +768,7 @@ function renderLoss() {
     topUsed.push(right ? [x - 5 - label.length * 6.5, x] : [x, x + 5 + label.length * 6.5])
   }
   const labels = []
+  let bestMark = ''
   for (const r of runs) {
     const main = r.id === state.focus
     const tl = r.trainingLoss || [], held = (r.checkpoints || []).filter(c => c.loss != null)
@@ -782,7 +783,10 @@ function renderLoss() {
         if (inX(c.step)) hits.push({run: r.id, kind: 'held', step: c.step, loss: c.loss, x: X(c.step), y: Y(c.loss)})
       })
       const b = main && held.find(c => c.step === r.bestStep)
-      if (b && inX(b.step)) plot.push(`<circle class="best" cx="${X(b.step)}" cy="${Y(b.loss)}" r="7"/><text class="lbl-ink" x="${X(b.step)}" y="${Y(b.loss) + 21}" text-anchor="middle">best</text>`)
+      if (b && inX(b.step)) {
+        const bx = X(b.step), edge = f.w - f.m.r - bx < 16
+        bestMark = `<circle class="best" cx="${bx}" cy="${Y(b.loss)}" r="7"/><text class="lbl-ink" x="${edge ? bx + 4 : bx}" y="${Y(b.loss) + 21}" text-anchor="${edge ? 'end' : 'middle'}">best</text>`
+      }
     }
     // Label each line where it leaves the view.
     const endOf = pts => { const inside = pts.filter(p => inX(p[0])); return inside.length ? inside[inside.length - 1] : null }
@@ -794,7 +798,7 @@ function renderLoss() {
       labels.push({x: X(te[0]), y: Y(te[1]), t: shortTitle(r), c: 'lbl-quiet'})
     }
   }
-  out.push(`<g clip-path="url(#clip-loss)">${plot.join('')}</g>`)
+  out.push(`<g clip-path="url(#clip-loss)">${plot.join('')}</g>${bestMark}`)
   if (offTop != null && offTop > hi) {
     const t = phone ? `starts at ${offTop.toFixed(2)}` : `training starts off the chart at ${offTop.toFixed(2)}`
     if (!topUsed.some(([a]) => a < f.m.l + t.length * 6.5 + 12)) out.push(`<text x="${f.m.l}" y="${f.m.t - 10}">${t}</text>`)
@@ -1099,7 +1103,7 @@ $('#loss').addEventListener('keydown', e => {
 function setFocus(id, scroll) {
   if (id !== state.focus) {
     state.focus = id
-    state.visible.add(id)
+    state.visible = new Set([id])
     state.zoom = null
     state.pick = null
     renderRuns()
