@@ -3,7 +3,7 @@
   "current": {
     "shipped": {"id": "dictionary", "title": "Kinyarwanda dictionary", "status": "shipped"},
     "candidateRunId": "v2-clean",
-    "next": "Test version 2 on a real keyboard against the dictionary, then on my phone."
+    "next": "Install version 2 on my phone and use it day to day."
   },
   "actors": {
     "kevin": {"name": "Me", "role": "Direction and decisions", "shape": "circle", "color": "blue"},
@@ -102,9 +102,19 @@
       "detail": "The style model isn't shipped. A useful style tune needs far more of my own typing than one chat export."
     },
     {
-      "id": "phone-testing", "date": null, "actor": "sol", "kind": "pending",
-      "title": "Test on a phone",
-      "detail": "Compare the dictionary by itself with the model and dictionary together."
+      "id": "v2-keyboard-test", "date": "2026-12-09", "actor": "sol", "kind": "work", "runId": "v2-clean",
+      "title": "Version 2 beats the dictionary",
+      "detail": "On a real keyboard in an emulator, with 1,200 paired inputs, the right next word showed up in the three suggestions 20.7% of the time, up from 14.7% with the dictionary alone. For finishing a word it rose from 43.0% to 50.7%."
+    },
+    {
+      "id": "v2-accept", "date": "2026-12-09", "actor": "opus", "kind": "decision", "runId": "v2-clean",
+      "title": "Accept version 2",
+      "detail": "It goes on my phone as an add-on model next to the dictionary. The keyboard falls back to the dictionary whenever the model is too slow."
+    },
+    {
+      "id": "phone-testing", "date": null, "actor": "kevin", "kind": "pending",
+      "title": "Try it on my phone",
+      "detail": "Install version 2 and use it day to day, mixing Kinyarwanda, English and French."
     }
   ]
 }
