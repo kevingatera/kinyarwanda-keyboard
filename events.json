@@ -112,6 +112,16 @@
       "detail": "It goes on my phone as an add-on model next to the dictionary. The keyboard falls back to the dictionary whenever the model is too slow."
     },
     {
+      "id": "v3-experiments", "date": "2026-12-09", "actor": "sol", "kind": "work", "runId": "v3-two-teachers",
+      "title": "Try to win English back",
+      "detail": "Version 2 forgot most of its English. Eighteen GPU experiments tried more English, the English model as a teacher, everyday sentences, Kinyarwanda word pieces and typo practice. The best one brought English almost all the way back, but finished Kinyarwanda words a little less often than version 2."
+    },
+    {
+      "id": "v3-decision", "date": "2026-12-09", "actor": "opus", "kind": "decision", "runId": "v3-two-teachers",
+      "title": "Keep version 2 for now",
+      "detail": "The keyboard only runs the Kinyarwanda model while I'm typing Kinyarwanda, so its English matters less than it looked. Version 2 stays the model to beat."
+    },
+    {
       "id": "phone-testing", "date": null, "actor": "kevin", "kind": "pending",
       "title": "Try it on my phone",
       "detail": "Install version 2 and use it day to day, mixing Kinyarwanda, English and French."
