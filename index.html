@@ -76,7 +76,7 @@ header { padding: 3rem 0 1.5rem; }
 @media (min-width: 900px) { header { padding: 5rem 0 2rem; } }
 @media (min-width: 1100px) {
   header { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; column-gap: 4rem; align-items: end; }
-  header .status { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
+  header .status { grid-column: 2; grid-row: 1 / 4; align-self: end; margin-top: 0; }
 }
 .lede { font-size: 1.15rem; max-width: 36rem; }
 .status { max-width: 38rem; font-size: 1.05rem; border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1.5rem; }
@@ -170,6 +170,7 @@ figcaption { font-size: 0.92rem; color: var(--quiet); margin-top: 0.7rem; max-wi
 .pieces { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
 .pieces span { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; padding: 0.1rem 0.4rem; background: var(--blue-wash); border: 1px solid var(--blue); border-radius: 4px; }
 .pieces span.end { color: var(--quiet); }
+@media (max-width: 420px) { .word { grid-template-columns: 1fr; gap: 0.2rem; } .words { gap: 0.8rem; } }
 .pieces em { font-style: normal; font-size: 0.85rem; color: var(--quiet); margin-left: 0.4rem; font-variant-numeric: tabular-nums; }
 
 /* Toy */
@@ -217,8 +218,6 @@ figcaption { font-size: 0.92rem; color: var(--quiet); margin-top: 0.7rem; max-wi
 
 /* Timeline */
 .people { border-top: 1px solid var(--rule); padding: 3rem 0 2rem; }
-.cast { list-style: none; padding: 0; margin: 1rem 0 2rem; display: grid; gap: 0.4rem; }
-.cast li { display: flex; gap: 0.7rem; align-items: baseline; }
 .shape { flex: none; width: 12px; height: 12px; background: var(--c, var(--ink)); border: 1.5px solid var(--ink); display: inline-block; position: relative; top: 1px; }
 .shape.circle { border-radius: 50%; }
 .shape.diamond { transform: rotate(45deg) scale(0.85); }
@@ -236,12 +235,54 @@ figcaption { font-size: 0.92rem; color: var(--quiet); margin-top: 0.7rem; max-wi
 .ev:last-child::before { bottom: auto; height: 1.1rem; }
 .ev:only-child::before { display: none; }
 .ev .shape { margin-top: 0.4rem; justify-self: center; z-index: 1; }
-.ev-title { font-weight: 650; margin: 0; }
-.ev-who { font-size: 0.88rem; color: var(--quiet); margin: 0; }
+.ev-title { display: block; font-weight: 650; margin: 0; }
+.ev-who { display: block; font-size: 0.88rem; color: var(--quiet); margin: 0; }
 .ev-detail { margin: 0.2rem 0 0; font-size: 0.97rem; }
 .ev.log .ev-title { font-weight: 500; color: var(--quiet); font-size: 0.95rem; }
 .ev.pending .ev-title { font-weight: 600; }
 .ev .link { background: none; border: 0; padding: 0; color: var(--blue-text); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; font-size: 0.88rem; }
+
+/* Controls */
+.byline { font-size: 1rem; color: var(--quiet); margin: -0.4rem 0 1rem; }
+.hint { font-size: 0.88rem; color: var(--quiet); margin: 0.5rem 0 0.8rem; }
+.small { font-size: 0.88rem; }
+.btn.small { min-height: 40px; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.6rem 0 0.3rem; }
+.chip { text-align: left; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0.25rem 0.75rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); cursor: pointer; font-size: 0.9rem; }
+.chip[aria-pressed="true"] { border-color: var(--ink); }
+.chip[aria-pressed="false"] { color: var(--quiet); }
+.chip:disabled { cursor: default; color: var(--quiet); border-style: dashed; }
+.chip .sw { width: 18px; height: 0; border-top: 2.5px solid var(--quiet); }
+.chip .sw.focus { border-top-color: var(--blue); }
+.chip[aria-pressed="false"] .sw { border-top-style: dotted; opacity: 0.6; }
+.chip.main { font-weight: 650; }
+.readout.tall { min-height: 3em; }
+.brush-row { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.5rem; }
+.brush { flex: 1; touch-action: none; cursor: grab; }
+.brush svg { display: block; width: 100%; height: auto; }
+svg .win { fill: var(--blue-wash); fill-opacity: 0.6; stroke: var(--ink); stroke-width: 1; }
+svg .win.full { fill: none; stroke: var(--quiet); }
+svg .handle { fill: var(--ink); }
+svg .other { fill: none; stroke: var(--quiet); stroke-width: 1.2; opacity: 0.6; }
+svg .other-held { fill: none; stroke: var(--quiet); stroke-width: 1.6; stroke-dasharray: 4 3; }
+svg .dot-other { fill: var(--quiet); }
+svg .lbl-quiet { fill: var(--quiet); font-weight: 600; }
+svg .sel { fill: var(--blue-wash); fill-opacity: 0.7; stroke: var(--blue); stroke-dasharray: 3 2; }
+.try { margin-top: 1.4rem; border-top: 1px solid var(--rule); padding-top: 1rem; max-width: 30rem; }
+.try label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+.try input { font: inherit; font-size: 1.1rem; width: 100%; min-height: 46px; padding: 0.4rem 0.7rem; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.pieces.big { margin-top: 0.7rem; min-height: 2rem; }
+.pieces.big span { font-size: 1rem; padding: 0.2rem 0.5rem; }
+.cast { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 1rem; }
+.cast .chip { gap: 0.6rem; }
+.cast .chip small { color: var(--quiet); font-size: 0.85rem; }
+.cast .chip[aria-pressed="false"] .shape { opacity: 0.35; }
+details.ev-body > summary { list-style: none; cursor: pointer; min-height: 44px; border-radius: 4px; }
+details.ev-body > summary::-webkit-details-marker { display: none; }
+details.ev-body > summary:hover .ev-title { text-decoration: underline; text-underline-offset: 0.15em; }
+.ev-title .more { font-weight: 400; color: var(--quiet); font-size: 0.85rem; margin-left: 0.4rem; }
+details[open] .ev-title .more { display: none; }
+.ev[hidden], .day[hidden] { display: none; }
 
 footer { border-top: 1px solid var(--rule); padding: 1.5rem 0 3rem; font-size: 0.92rem; color: var(--quiet); }
 footer p { max-width: 40rem; }
@@ -258,6 +299,7 @@ footer p { max-width: 40rem; }
 
 <header>
   <h1>Teaching a keyboard Kinyarwanda</h1>
+  <p class="byline">By Kevin Gatera</p>
   <p class="lede">I'm teaching FUTO Keyboard, an open-source Android keyboard that runs entirely on the phone, to predict and autocorrect Kinyarwanda. This page follows the training as it happens and explains how it works.</p>
   <div class="status" id="status" aria-live="polite"><p class="quiet">Loading the latest training data.</p></div>
   <noscript><p>The live tracker needs JavaScript. The raw data is in <a href="runs.json">runs.json</a> and <a href="events.json">events.json</a>.</p></noscript>
@@ -265,17 +307,21 @@ footer p { max-width: 40rem; }
 
 <section class="tracker" aria-labelledby="chart-title">
   <div class="chart-col">
-    <div class="chart-head">
-      <h2 id="chart-title">How the run is going</h2>
+    <h2 id="chart-title">How the training is going</h2>
+    <div class="chips" id="run-chips" role="group" aria-label="Runs shown in the chart"></div>
+    <p class="readout tall" id="loss-readout"></p>
+    <div class="plot" id="loss" tabindex="0" role="group" aria-label="Loss chart. Left and right arrow keys step through the points of the main run."></div>
+    <div class="brush-row">
+      <div class="plot brush" id="brush" tabindex="0" role="slider" aria-label="Zoom window. Arrow keys move it, up and down zoom in and out." aria-valuetext="All steps"></div>
+      <button class="btn small" id="zoom-reset" type="button" hidden>All steps</button>
     </div>
-    <p class="readout" id="loss-readout"></p>
-    <div class="plot" id="loss" tabindex="0" role="group" aria-label="Loss chart. Use the left and right arrow keys to inspect checkpoints."></div>
+    <p class="hint">Tap or drag along the chart to read any point. Drag the strip below it, or its edges, to zoom in.</p>
     <div id="loss-note-wrap"></div>
     <div class="panels" id="panels"></div>
   </div>
   <div class="runs">
     <h2>Every run so far</h2>
-    <p class="quiet" style="font-size:0.95rem;margin:0">Tap a run to show it in the chart. Runs that were thrown out stay here with the reason.</p>
+    <p class="quiet" style="font-size:0.95rem;margin:0">Tap a run to make it the main line in the chart. Runs that were thrown out stay here with the reason.</p>
     <ol id="runs"></ol>
   </div>
 </section>
@@ -311,13 +357,19 @@ footer p { max-width: 40rem; }
     </div>
     <figure>
       <div class="words">
-        <div class="word"><b>tomorrow</b><span class="pieces"><span>tomorrow␣</span><em>2 tokens</em></span></div>
+        <div class="word"><b>tomorrow</b><span class="pieces"><span>tomorrow</span><span class="end">␣</span><em>2 tokens</em></span></div>
         <div class="word"><b>thank you</b><span class="pieces"><span>thank␣</span><span>you␣</span><em>2</em></span></div>
         <div class="word"><b>amakuru</b><span class="pieces"><span>am</span><span>aku</span><span>ru</span><span class="end">␣</span><em>4</em></span></div>
         <div class="word"><b>murakoze</b><span class="pieces"><span>mur</span><span>a</span><span>ko</span><span>ze</span><span class="end">␣</span><em>5</em></span></div>
         <div class="word"><b>mwaramutse</b><span class="pieces"><span>m</span><span>war</span><span>a</span><span>mut</span><span>se</span><span class="end">␣</span><em>6</em></span></div>
       </div>
       <figcaption>English words come out whole. Kinyarwanda comes out in scraps, so guessing mwaramutse (good morning) means getting six pieces right in a row. The ␣ marks the end of a word.</figcaption>
+      <div class="try">
+        <label for="tok-in">Try a word or two</label>
+        <input id="tok-in" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="ndagukunda">
+        <div class="pieces big" id="tok-out" aria-live="polite"></div>
+        <p class="quiet small" id="tok-note">This uses the model's real vocabulary, loaded when you start typing.</p>
+      </div>
     </figure>
   </div>
 
@@ -420,7 +472,9 @@ footer p { max-width: 40rem; }
     <h2 id="who">Who did what</h2>
     <p>Three of us worked on this. I set the direction and made the calls. Claude Opus planned the work, reviewed it, accepted or rejected results and handled the infrastructure. A GPT model we call Sol built the data pipelines, ran the training and wrote the evaluations.</p>
   </div>
-  <ul class="cast" id="cast"></ul>
+  <p class="hint" id="cast-hint">Tap a name to hide or show their events. Tap an event to read more.</p>
+  <div class="cast" id="cast" role="group" aria-label="Show events by"></div>
+  <p><button class="btn small" id="tl-open" type="button">Open all</button></p>
   <div id="timeline"></div>
 </section>
 
@@ -454,12 +508,17 @@ const SUITE = {
 }
 const COLORS = {blue: 'var(--blue)', yellow: 'var(--yellow)', green: 'var(--green)'}
 const KIND = {decision: 'decided', work: 'did the work', shipped: 'shipped', rejected: 'rejected', false_start: 'false start', pending: 'still to do'}
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const state = {runs: [], events: null, latest: null, selected: null, cursor: null, fetched: null, failed: false, width: 0}
+const state = {
+  runs: [], events: null, latest: null, fetched: null, failed: false,
+  focus: null, visible: new Set(), zoom: null, pick: null,
+  hiddenActors: new Set(), width: 0
+}
 
 const lower = s => String(s || '').replace(/^([A-Z])(?=[a-z])/, c => c.toLowerCase())
 const human = s => s ? s.replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase()) : ''
-const when = iso => new Date(iso).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})
+const when = t => new Date(t).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})
 function ago(iso) {
   const m = Math.round((Date.now() - new Date(iso)) / 60000)
   if (m < 1) return 'just now'
@@ -476,10 +535,18 @@ function niceStep(range, n) {
   const raw = range / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p
   return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p
 }
-const kfmt = s => s >= 1000 ? (s % 1000 ? (s / 1000).toFixed(1) : s / 1000) + 'k' : String(s)
+const kfmt = s => s >= 1000 ? (s % 1000 ? (s / 1000).toFixed(1) : s / 1000) + 'k' : String(Math.round(s))
 const stale = run => run.status === 'running' && run.lastStepAt && Date.now() - new Date(run.lastStepAt) > 40 * 60000
-const hasMetrics = run => (run.trainingLoss || []).length > 0 || (run.checkpoints || []).length > 0
-
+const hasMetrics = run => !!run && ((run.trainingLoss || []).length > 0 || (run.checkpoints || []).length > 0)
+const shortTitle = r => r.title.replace(/^Version (\d+)/, 'v$1').replace(/ run$/, '').replace(/ preparation$/, ' prep')
+const runById = id => state.runs.find(r => r.id === id)
+const focusRun = () => runById(state.focus)
+const visibleRuns = () => state.runs.filter(r => state.visible.has(r.id) && hasMetrics(r))
+const candidateId = () => state.events && state.events.current && state.events.current.candidateRunId
+function lastStepOf(run) {
+  const tl = run.trainingLoss || [], cps = run.checkpoints || []
+  return Math.max(run.step || 0, tl.length ? tl[tl.length - 1][0] : 0, ...cps.map(c => c.step), 1)
+}
 function suites(run) {
   const map = new Map()
   for (const c of run.checkpoints || []) {
@@ -493,16 +560,24 @@ function suites(run) {
   }
   return map
 }
-
-function lastStepOf(run) {
-  const tl = run.trainingLoss || [], cps = run.checkpoints || []
-  return Math.max(run.step || 0, tl.length ? tl[tl.length - 1][0] : 0, ...cps.map(c => c.step), 1)
+// Training samples carry no clock time, so estimate it from the nearest timed steps.
+function timeAt(run, step) {
+  const anchors = []
+  if (run.startedAt) anchors.push([0, +new Date(run.startedAt)])
+  for (const c of run.checkpoints || []) if (c.evaluatedAt) anchors.push([c.step, +new Date(c.evaluatedAt)])
+  if (run.lastStepAt && run.step) anchors.push([run.step, +new Date(run.lastStepAt)])
+  anchors.sort((a, b) => a[0] - b[0])
+  if (anchors.length < 2) return null
+  let i = anchors.findIndex(a => a[0] >= step)
+  if (i <= 0) i = i === 0 ? 1 : anchors.length - 1
+  const [s0, t0] = anchors[i - 1], [s1, t1] = anchors[i]
+  return s1 === s0 ? t0 : t0 + (t1 - t0) * (step - s0) / (s1 - s0)
 }
 
 /* Header status */
 function renderStatus() {
-  const ev = state.events, cur = ev && ev.current
-  const cand = state.runs.find(r => cur && r.id === cur.candidateRunId) || state.runs.filter(hasMetrics).at(-1)
+  const cur = state.events && state.events.current
+  const cand = runById(candidateId()) || state.runs.filter(hasMetrics).at(-1)
   const parts = []
   if (cand) {
     const t = esc(cand.title)
@@ -525,13 +600,13 @@ function renderStatus() {
 function spark(run) {
   const tl = run.trainingLoss || []
   if (tl.length < 2) return ''
-  const xs = lastStepOf(run), from = Math.floor(tl.length * 0.04)
-  const pts = tl.slice(from), lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]))
+  const xs = lastStepOf(run), pts = tl.slice(Math.floor(tl.length * 0.04))
+  const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]))
   const d = pts.map(p => `${(p[0] / xs * 74 + 1).toFixed(1)},${(2 + (hi - p[1]) / (hi - lo || 1) * 24).toFixed(1)}`).join(' ')
   return `<svg class="spark" viewBox="0 0 76 28" aria-hidden="true"><polyline points="${d}"/></svg>`
 }
 function renderRuns() {
-  const cand = state.events && state.events.current && state.events.current.candidateRunId
+  const cand = candidateId()
   $('#runs').innerHTML = state.runs.slice().reverse().map(run => {
     const live = run.status === 'running' && !stale(run)
     const label = live ? 'Training now' : stale(run) ? 'No new steps lately' : (STATUS[run.status] || human(run.status))
@@ -544,7 +619,7 @@ function renderRuns() {
       meta += '.'
     }
     if (run.startedAt) meta = `Started ${when(run.startedAt)}. ` + meta
-    const tags = [run.id === cand ? 'current candidate' : '', run.id === state.selected ? 'in the chart' : ''].filter(Boolean)
+    const tags = [run.id === cand ? 'current candidate' : '', run.id === state.focus ? 'main line in the chart' : ''].filter(Boolean)
     const body = `
       <span class="run-title">${esc(run.title)}</span>
       ${spark(run)}
@@ -553,150 +628,190 @@ function renderRuns() {
       ${meta ? `<span class="run-meta">${esc(meta)}</span>` : ''}`
     const cls = 'run' + (DISCARDED.has(run.status) ? ' discarded' : '')
     return hasMetrics(run)
-      ? `<li class="${cls}"><button type="button" data-run="${esc(run.id)}" aria-pressed="${run.id === state.selected}">${body}</button></li>`
+      ? `<li class="${cls}"><button type="button" data-run="${esc(run.id)}" aria-pressed="${run.id === state.focus}">${body}</button></li>`
       : `<li class="${cls}"><div class="static">${body}</div></li>`
   }).join('')
 }
 
-/* Charts */
-const charts = {}
-function frame(w, h, m) { return {w, h, m, iw: w - m.l - m.r, ih: h - m.t - m.b} }
-
-function renderCharts() {
-  const run = state.runs.find(r => r.id === state.selected)
-  const box = $('#loss'), panels = $('#panels')
-  if (!run) { box.innerHTML = '<p class="empty">No training metrics yet.</p>'; panels.innerHTML = ''; $('#loss-note-wrap').innerHTML = ''; return }
-  const W = Math.max(280, Math.round(box.clientWidth)), phone = W < 560
-  state.width = W
-  const tl = run.trainingLoss || [], cps = run.checkpoints || []
-  const held = cps.filter(c => c.loss != null)
-  const last = lastStepOf(run)
-  const planned = LIVE.has(run.status) && run.stepLimit > last
-  const xmax = planned ? run.stepLimit : last
-  const f = frame(W, phone ? 240 : 330, {t: 30, r: phone ? 8 : 14, b: 24, l: phone ? 30 : 38})
-  const X = s => f.m.l + s / xmax * f.iw
-  const cut = xmax * 0.03
-  const vals = tl.filter(p => p[0] >= cut).map(p => p[1]).concat(held.map(c => c.loss))
-  const snaps = (cps.length ? cps.map(c => c.step) : tl.map(p => p[0])).filter((s, i, a) => a.indexOf(s) === i).sort((a, b) => a - b)
-  const out = []
-  if (vals.length) {
-    let lo = Math.min(...vals), hi = Math.max(...vals)
-    const ys = niceStep((hi - lo) || 1, phone ? 3 : 5)
-    lo = Math.floor(lo / ys) * ys; hi = Math.ceil(hi / ys) * ys
-    if (hi === lo) hi = lo + ys
-    const Y = v => f.m.t + (hi - v) / (hi - lo) * f.ih
-    const yt = []
-    for (let v = lo; v <= hi + 1e-9; v += ys) yt.push(+v.toFixed(3))
-    out.push(`<defs><clipPath id="clip"><rect x="${f.m.l}" y="${f.m.t - 2}" width="${f.iw + 2}" height="${f.ih + 4}"/></clipPath>
-      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>`)
-    yt.forEach((v, i) => {
-      out.push(`<line class="grid" x1="${f.m.l}" x2="${f.w - f.m.r}" y1="${Y(v)}" y2="${Y(v)}"/>`)
-      if (!phone || i === 0 || i === yt.length - 1) out.push(`<text x="${f.m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`)
-    })
-    const xb = f.h - f.m.b
-    out.push(`<line class="axis" x1="${f.m.l}" x2="${f.w - f.m.r}" y1="${xb}" y2="${xb}"/>`)
-    if (phone) {
-      out.push(`<text x="${f.m.l}" y="${xb + 17}">step 0</text><text x="${f.w - f.m.r}" y="${xb + 17}" text-anchor="end">${kfmt(xmax)}</text>`)
-    } else {
-      const xs = niceStep(xmax, 6)
-      for (let s = 0; s <= xmax + 1e-9; s += xs) out.push(`<text x="${X(s)}" y="${xb + 17}" text-anchor="${s === 0 ? 'start' : 'middle'}">${s === 0 ? 'step 0' : kfmt(s)}</text>`)
+/* Run toggles above the chart */
+function renderChips() {
+  $('#run-chips').innerHTML = state.runs.map(run => {
+    const ok = hasMetrics(run), on = state.visible.has(run.id), main = run.id === state.focus
+    return `<button type="button" class="chip${main ? ' main' : ''}" data-chip="${esc(run.id)}" aria-pressed="${ok && on}" ${ok ? '' : 'disabled'}><span class="sw${main ? ' focus' : ''}"></span>${esc(shortTitle(run))}${ok ? '' : ', no data'}</button>`
+  }).join('')
+}
+$('#run-chips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-chip]')
+  if (!b || b.disabled) return
+  const id = b.dataset.chip
+  if (state.visible.has(id)) {
+    if (state.visible.size === 1) return
+    state.visible.delete(id)
+    if (id === state.focus) {
+      const next = visibleRuns().at(-1)
+      state.focus = next.id
+      state.pick = null
+      renderRuns()
     }
-    if (planned) {
-      out.push(`<rect x="${X(last)}" y="${f.m.t}" width="${X(run.stepLimit) - X(last)}" height="${f.ih}" fill="url(#hatch)"/>`)
-      out.push(`<text x="${X(run.stepLimit) - 5}" y="${xb - 8}" text-anchor="end">${phone ? 'planned' : 'planned, to step ' + fmt(run.stepLimit)}</text>`)
-    }
-    // Phase markers: merge a plateau with the resume that follows it.
-    const startRate = (run.phases || []).find(p => p.kind === 'start' && p.learningRate)
-    const marks = []
-    for (const p of run.phases || []) {
-      if (p.kind === 'start') continue
-      const near = marks.find(m => Math.abs(m.step - p.step) < 50)
-      near ? near.kinds.push(p) : marks.push({step: p.step, kinds: [p]})
-    }
-    for (const m of marks) {
-      const x = X(m.step), resume = m.kinds.find(p => p.kind === 'resume' && p.learningRate)
-      const plateau = m.kinds.some(p => p.kind === 'plateau')
-      let label = plateau ? 'stalled' : 'resumed'
-      if (!phone) {
-        label = plateau ? 'Stopped improving' : 'Resumed'
-        if (resume) {
-          const ratio = startRate ? startRate.learningRate / resume.learningRate : 0
-          label += Math.abs(ratio - Math.round(ratio)) < 0.05 && ratio >= 2
-            ? `, resumed with steps ${Math.round(ratio)}x smaller`
-            : `, resumed at learning rate ${resume.learningRate}`
-        }
-      } else if (resume) label += ', slowed'
-      const right = x > f.m.l + f.iw * 0.55
-      out.push(`<line class="phase" x1="${x}" x2="${x}" y1="${f.m.t - 4}" y2="${xb}"/>`)
-      out.push(`<text class="lbl-ink" x="${x + (right ? -5 : 5)}" y="${f.m.t - 10}" text-anchor="${right ? 'end' : 'start'}">${esc(label)}</text>`)
-    }
-    if (tl.length) {
-      out.push(`<polyline class="train" clip-path="url(#clip)" points="${tl.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>`)
-      if (tl[0][1] > hi) {
-        out.push(`<text x="${f.m.l}" y="${f.m.t - 10}">training starts off the chart at ${tl[0][1].toFixed(2)}</text>`)
-      }
-    }
-    if (held.length) {
-      out.push(`<polyline class="held" points="${held.map(c => `${X(c.step).toFixed(1)},${Y(c.loss).toFixed(1)}`).join(' ')}"/>`)
-      held.forEach(c => out.push(`<circle class="dot" cx="${X(c.step)}" cy="${Y(c.loss)}" r="${phone ? 2.2 : 2.8}"/>`))
-      const b = held.find(c => c.step === run.bestStep)
-      if (b) out.push(`<circle class="best" cx="${X(b.step)}" cy="${Y(b.loss)}" r="7"/><text class="lbl-ink" x="${X(b.step)}" y="${Y(b.loss) - 12}" text-anchor="middle">best</text>`)
-    }
-    // Direct labels at the line ends.
-    const labels = []
-    if (tl.length) { const p = tl[tl.length - 1]; labels.push({x: X(p[0]), y: Y(p[1]), t: 'training', c: 'lbl-blue'}) }
-    if (held.length) { const c = held[held.length - 1]; labels.push({x: X(c.step), y: Y(c.loss), t: 'held-out', c: 'lbl-green'}) }
-    labels.sort((a, b) => a.y - b.y)
-    if (labels.length === 2 && labels[1].y - labels[0].y < 16) { labels[0].y -= 8; labels[1].y += 8 }
-    for (const l of labels) {
-      const room = f.w - f.m.r - l.x > 70
-      out.push(`<text class="${l.c}" x="${room ? l.x + 8 : l.x - 8}" y="${room ? l.y + 4 : l.y + 18}" text-anchor="${room ? 'start' : 'end'}">${l.t}</text>`)
-    }
-    charts.loss = {X, Y, tl, held, f}
+    if (state.pick && state.pick.run === id) state.pick = null
   } else {
-    charts.loss = null
+    state.visible.add(id)
   }
-  box.innerHTML = vals.length
-    ? `<svg viewBox="0 0 ${f.w} ${f.h}" width="${f.w}" height="${f.h}" role="img" aria-label="${esc(lossSummary(run, held))}">${out.join('')}<g id="loss-cursor"></g><rect x="${f.m.l}" y="0" width="${f.iw}" height="${f.h}" fill="transparent" data-hit="1"/></svg>`
-    : '<p class="empty">This run recorded accuracy only, shown below.</p>'
-  $('#loss-note-wrap').innerHTML = lossNote(run, held)
+  renderChips()
+  renderCharts()
+})
 
-  // Accuracy panels share the loss chart's x-axis.
-  const groups = suites(run)
-  charts.panels = []
-  panels.innerHTML = [...groups.keys()].map((k, i) => `<div class="panel"><h3>${esc((SUITE[k] || [human(k)])[0])}</h3><p class="quiet" style="font-size:0.88rem;margin:0.1rem 0 0">${esc((SUITE[k] || [, ''])[1])}</p><p class="readout" id="acc-r${i}"></p><div class="plot" id="acc-${i}"></div></div>`).join('')
-  ;[...groups.entries()].forEach(([k, pts], i) => {
-    const el = $(`#acc-${i}`), w = Math.max(260, Math.round(el.clientWidth)), ph = w < 420
-    const g = frame(w, ph ? 140 : 160, {t: 10, r: 8, b: 22, l: 36})
-    const PX = s => g.m.l + s / xmax * g.iw
-    const top = Math.max(0.1, Math.ceil(Math.max(...pts.map(p => p.t3)) * 10) / 10)
-    const PY = v => g.m.t + (top - v) / top * g.ih
-    const o = []
-    const ticks = ph ? [0, top] : [0, top / 2, top]
-    ticks.forEach(v => { o.push(`<line class="grid" x1="${g.m.l}" x2="${g.w - g.m.r}" y1="${PY(v)}" y2="${PY(v)}"/><text x="${g.m.l - 6}" y="${PY(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`) })
-    o.push(`<line class="axis" x1="${g.m.l}" x2="${g.w - g.m.r}" y1="${g.h - g.m.b}" y2="${g.h - g.m.b}"/>`)
-    o.push(`<text x="${g.m.l}" y="${g.h - 6}">step 0</text><text x="${g.w - g.m.r}" y="${g.h - 6}" text-anchor="end">${kfmt(xmax)}</text>`)
-    for (const [key, cls, dot] of [['t3', 't3', 'dot3'], ['t1', 'held', 'dot']]) {
-      o.push(`<polyline class="${cls}" points="${pts.map(p => `${PX(p.step).toFixed(1)},${PY(p[key]).toFixed(1)}`).join(' ')}"/>`)
-      if (pts.length < 12) pts.forEach(p => o.push(`<circle class="${dot}" cx="${PX(p.step)}" cy="${PY(p[key])}" r="2.6"/>`))
-    }
-    const lp = pts[pts.length - 1], room = g.w - g.m.r - PX(lp.step) > 84
-    let y1 = PY(lp.t1), y3 = PY(lp.t3)
-    if (y1 - y3 < 15) { y3 -= (15 - (y1 - y3)) / 2; y1 = y3 + 15 }
-    const lx = room ? PX(lp.step) + 8 : PX(lp.step) - 8, anchor = room ? 'start' : 'end'
-    o.push(`<text class="lbl-green" x="${lx}" y="${(room ? y3 + 4 : y3 - 6).toFixed(1)}" text-anchor="${anchor}" style="opacity:.85">top three</text>`)
-    o.push(`<text class="lbl-green" x="${lx}" y="${(room ? y1 + 4 : y1 + 16).toFixed(1)}" text-anchor="${anchor}">first guess</text>`)
-    el.innerHTML = `<svg viewBox="0 0 ${g.w} ${g.h}" width="${g.w}" height="${g.h}" role="img" aria-label="${esc((SUITE[k] || [human(k)])[0])}: latest ${pct(lp.t1)} first guess, ${pct(lp.t3)} in top three">${o.join('')}<g class="acc-cursor"></g><rect x="${g.m.l}" y="0" width="${g.iw}" height="${g.h}" fill="transparent" data-hit="1"/></svg>`
-    charts.panels.push({el, X: PX, Y: PY, pts, g, i})
-  })
-  charts.snaps = snaps
-  charts.xmax = xmax
-  if (state.cursor == null || !snaps.includes(state.cursor)) state.cursor = run.bestStep && snaps.includes(run.bestStep) ? run.bestStep : snaps[snaps.length - 1]
-  drawCursor(run)
+/* Charts */
+const C = {}
+const frame = (w, h, m) => ({w, h, m, iw: w - m.l - m.r, ih: h - m.t - m.b})
+function fullDomain() {
+  let x1 = Math.max(1, ...visibleRuns().map(lastStepOf))
+  const f = focusRun()
+  if (f && LIVE.has(f.status) && f.stepLimit > lastStepOf(f)) x1 = Math.max(x1, f.stepLimit)
+  return [0, x1]
+}
+function viewDomain() {
+  const [d0, d1] = fullDomain()
+  if (!state.zoom) return [d0, d1]
+  const a = Math.max(d0, state.zoom[0]), b = Math.min(d1, state.zoom[1])
+  return b - a > 5 ? [a, b] : [d0, d1]
 }
 
-function lossSummary(run, held) {
-  const tl = run.trainingLoss || []
+function renderCharts() {
+  renderLoss()
+  renderBrush()
+  renderPanels()
+  drawPick()
+}
+
+function renderLoss() {
+  const box = $('#loss'), focus = focusRun()
+  if (!focus) { box.innerHTML = '<p class="empty">No training metrics yet.</p>'; C.loss = null; $('#loss-note-wrap').innerHTML = ''; return }
+  const W = Math.max(280, Math.round(box.clientWidth)), phone = W < 560
+  state.width = W
+  const [x0, x1] = viewDomain()
+  const f = frame(W, phone ? 250 : 340, {t: 30, r: phone ? 8 : 14, b: 24, l: phone ? 30 : 38})
+  const X = s => f.m.l + (s - x0) / (x1 - x0) * f.iw
+  const inX = s => s >= x0 && s <= x1
+  const runs = visibleRuns().sort((a, b) => (a.id === state.focus) - (b.id === state.focus))
+  // Leave each run's first few percent out of the scale so the starting spike doesn't flatten the rest.
+  let vals = [], offTop = null
+  for (const r of runs) {
+    const skip = state.zoom ? -1 : lastStepOf(r) * 0.03
+    for (const p of r.trainingLoss || []) if (inX(p[0])) (p[0] > skip ? vals.push(p[1]) : (r.id === state.focus && offTop == null && (offTop = p[1])))
+    for (const c of r.checkpoints || []) if (c.loss != null && inX(c.step)) vals.push(c.loss)
+  }
+  if (!vals.length) for (const r of runs) for (const p of r.trainingLoss || []) vals.push(p[1])
+  const out = [], hits = []
+  if (!vals.length) {
+    box.innerHTML = '<p class="empty">This run recorded accuracy only, shown below.</p>'
+    C.loss = null
+    $('#loss-note-wrap').innerHTML = lossNote(focus, [])
+    return
+  }
+  let lo = Math.min(...vals), hi = Math.max(...vals)
+  const ys = niceStep((hi - lo) || 0.5, phone ? 3 : 5)
+  lo = Math.floor(lo / ys) * ys; hi = Math.ceil(hi / ys) * ys
+  if (hi - lo < ys) hi = lo + ys
+  const Y = v => f.m.t + (hi - v) / (hi - lo) * f.ih
+  const xb = f.h - f.m.b
+  out.push(`<defs><clipPath id="clip-loss"><rect x="${f.m.l - 1}" y="${f.m.t - 2}" width="${f.iw + 2}" height="${f.ih + 4}"/></clipPath>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>`)
+  const yt = []
+  for (let v = lo; v <= hi + 1e-9; v += ys) yt.push(+v.toFixed(3))
+  yt.forEach((v, i) => {
+    out.push(`<line class="grid" x1="${f.m.l}" x2="${f.w - f.m.r}" y1="${Y(v)}" y2="${Y(v)}"/>`)
+    if (!phone || i === 0 || i === yt.length - 1) out.push(`<text x="${f.m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(ys < 0.1 ? 2 : 1)}</text>`)
+  })
+  out.push(`<line class="axis" x1="${f.m.l}" x2="${f.w - f.m.r}" y1="${xb}" y2="${xb}"/>`)
+  const xl = s => s === 0 ? 'step 0' : kfmt(s)
+  if (phone) {
+    out.push(`<text x="${f.m.l}" y="${xb + 17}">${xl(x0)}</text><text x="${f.w - f.m.r}" y="${xb + 17}" text-anchor="end">${xl(x1)}</text>`)
+  } else {
+    const xs = niceStep(x1 - x0, 6)
+    for (let s = Math.ceil(x0 / xs) * xs; s <= x1 + 1e-9; s += xs) {
+      const x = X(s), anchor = x - f.m.l < 20 ? 'start' : f.w - f.m.r - x < 20 ? 'end' : 'middle'
+      out.push(`<text x="${x}" y="${xb + 17}" text-anchor="${anchor}">${xl(s)}</text>`)
+    }
+  }
+  const plot = []
+  const last = lastStepOf(focus)
+  if (LIVE.has(focus.status) && focus.stepLimit > last && x1 > last) {
+    const a = Math.max(X(last), f.m.l)
+    plot.push(`<rect x="${a}" y="${f.m.t}" width="${X(Math.min(focus.stepLimit, x1)) - a}" height="${f.ih}" fill="url(#hatch)"/>`)
+    if (inX(focus.stepLimit)) out.push(`<text x="${X(focus.stepLimit) - 5}" y="${xb - 8}" text-anchor="end">${phone ? 'planned' : 'planned, to step ' + fmt(focus.stepLimit)}</text>`)
+  }
+  // Phase markers for the main run: a plateau and the resume that follows become one marker.
+  const startRate = (focus.phases || []).find(p => p.kind === 'start' && p.learningRate)
+  const marks = [], topUsed = []
+  for (const p of focus.phases || []) {
+    if (p.kind === 'start') continue
+    const near = marks.find(m => Math.abs(m.step - p.step) < 50)
+    near ? near.kinds.push(p) : marks.push({step: p.step, kinds: [p]})
+  }
+  for (const m of marks.filter(m => inX(m.step))) {
+    const x = X(m.step), resume = m.kinds.find(p => p.kind === 'resume' && p.learningRate)
+    const plateau = m.kinds.some(p => p.kind === 'plateau')
+    let label = plateau ? 'stalled' : 'resumed'
+    if (!phone) {
+      label = plateau ? 'Stopped improving' : 'Resumed'
+      if (resume) {
+        const ratio = startRate ? startRate.learningRate / resume.learningRate : 0
+        label += Math.abs(ratio - Math.round(ratio)) < 0.05 && ratio >= 2
+          ? `, resumed with steps ${Math.round(ratio)}x smaller`
+          : `, resumed at learning rate ${resume.learningRate}`
+      }
+    } else if (resume) label += ', slowed'
+    const right = x > f.m.l + f.iw * 0.55
+    out.push(`<line class="phase" x1="${x}" x2="${x}" y1="${f.m.t - 4}" y2="${xb}"/>`)
+    out.push(`<text class="lbl-ink" x="${x + (right ? -5 : 5)}" y="${f.m.t - 10}" text-anchor="${right ? 'end' : 'start'}">${esc(label)}</text>`)
+    topUsed.push(right ? [x - 5 - label.length * 6.5, x] : [x, x + 5 + label.length * 6.5])
+  }
+  const labels = []
+  for (const r of runs) {
+    const main = r.id === state.focus
+    const tl = r.trainingLoss || [], held = (r.checkpoints || []).filter(c => c.loss != null)
+    if (tl.length) {
+      plot.push(`<polyline class="${main ? 'train' : 'other'}" points="${tl.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>`)
+      tl.forEach(p => { if (inX(p[0])) hits.push({run: r.id, kind: 'train', step: p[0], loss: p[1], x: X(p[0]), y: Y(p[1])}) })
+    }
+    if (held.length) {
+      plot.push(`<polyline class="${main ? 'held' : 'other-held'}" points="${held.map(c => `${X(c.step).toFixed(1)},${Y(c.loss).toFixed(1)}`).join(' ')}"/>`)
+      held.forEach(c => {
+        plot.push(`<circle class="${main ? 'dot' : 'dot-other'}" cx="${X(c.step)}" cy="${Y(c.loss)}" r="${main ? (phone ? 2.2 : 2.8) : 2}"/>`)
+        if (inX(c.step)) hits.push({run: r.id, kind: 'held', step: c.step, loss: c.loss, x: X(c.step), y: Y(c.loss)})
+      })
+      const b = main && held.find(c => c.step === r.bestStep)
+      if (b && inX(b.step)) plot.push(`<circle class="best" cx="${X(b.step)}" cy="${Y(b.loss)}" r="7"/><text class="lbl-ink" x="${X(b.step)}" y="${Y(b.loss) + 21}" text-anchor="middle">best</text>`)
+    }
+    // Label each line where it leaves the view.
+    const endOf = pts => { const inside = pts.filter(p => inX(p[0])); return inside.length ? inside[inside.length - 1] : null }
+    const te = endOf(tl), he = endOf(held.map(c => [c.step, c.loss]))
+    if (main) {
+      if (te) labels.push({x: X(te[0]), y: Y(te[1]), t: 'training', c: 'lbl-blue'})
+      if (he) labels.push({x: X(he[0]), y: Y(he[1]), t: 'held-out', c: 'lbl-green'})
+    } else if (te) {
+      labels.push({x: X(te[0]), y: Y(te[1]), t: shortTitle(r), c: 'lbl-quiet'})
+    }
+  }
+  out.push(`<g clip-path="url(#clip-loss)">${plot.join('')}</g>`)
+  if (offTop != null && offTop > hi) {
+    const t = phone ? `starts at ${offTop.toFixed(2)}` : `training starts off the chart at ${offTop.toFixed(2)}`
+    if (!topUsed.some(([a]) => a < f.m.l + t.length * 6.5 + 12)) out.push(`<text x="${f.m.l}" y="${f.m.t - 10}">${t}</text>`)
+  }
+  labels.sort((a, b) => a.y - b.y)
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 15) labels[i].y = labels[i - 1].y + 15
+  for (const l of labels) {
+    const room = f.w - f.m.r - l.x > l.t.length * 7 + 10
+    out.push(`<text class="${l.c}" x="${room ? l.x + 12 : l.x - 12}" y="${room ? l.y + 4 : l.y - 10}" text-anchor="${room ? 'start' : 'end'}">${esc(l.t)}</text>`)
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${f.w} ${f.h}" width="${f.w}" height="${f.h}" role="img" aria-label="${esc(lossSummary(focus))}">${out.join('')}<g id="loss-cursor"></g><rect id="loss-sel" class="sel" x="0" y="${f.m.t}" width="0" height="${f.ih}" visibility="hidden"/><rect x="${f.m.l}" y="0" width="${f.iw}" height="${f.h}" fill="transparent" data-hit="loss"/></svg>`
+  C.loss = {X, Y, f, x0, x1, hits}
+  $('#loss-note-wrap').innerHTML = lossNote(focus, (focus.checkpoints || []).filter(c => c.loss != null))
+}
+
+function lossSummary(run) {
+  const tl = run.trainingLoss || [], held = (run.checkpoints || []).filter(c => c.loss != null)
   const a = tl.length ? `Training loss fell from ${tl[0][1].toFixed(2)} to ${tl[tl.length - 1][1].toFixed(2)}.` : ''
   const b = held.length ? ` Held-out loss is ${held[held.length - 1].loss.toFixed(2)} at step ${fmt(held[held.length - 1].step)}.` : ''
   return `${run.title}. ${a}${b}`
@@ -704,90 +819,298 @@ function lossSummary(run, held) {
 
 function lossNote(run, held) {
   const out = []
-  const cps = run.checkpoints || []
+  if (DISCARDED.has(run.status)) out.push(`<b>This run was discarded.</b> ${esc(run.reason || '')} Its test sets differed or overlapped with training, so don't compare its scores with other runs.\n`)
   if (held.length > 1) {
     const gaps = held.slice(1).map((c, i) => c.step - held[i].step).sort((a, b) => a - b)
-    const every = gaps[Math.floor(gaps.length / 2)]
-    out.push(`<span class="blue">Blue</span> is the loss on text the model trains on. <span class="green">Green</span> is the same measure on text it never sees, checked every ${fmt(every)} steps. Lower is better, and green is the one that counts.`)
+    out.push(`<span class="blue">Blue</span> is the loss on text the model trains on. <span class="green">Green</span> is the same measure on text it never sees, checked every ${fmt(gaps[Math.floor(gaps.length / 2)])} steps. Lower is better, and green is the one that counts.`)
   } else if ((run.trainingLoss || []).length) {
-    out.push(`The <span class="blue">blue line</span> is the loss on the text the model trains on. Lower is better. This run didn't record a held-out loss, only the accuracy below.`)
+    out.push(`<span class="blue">Blue</span> is the loss on the text the model trains on. Lower is better. This run didn't record a held-out loss, only the accuracy below.`)
   }
-  if (run.bestStep && held.some(c => c.step === run.bestStep)) out.push(`The ring marks the checkpoint picked as the best so far.`)
+  if (run.bestStep && held.some(c => c.step === run.bestStep)) out.push('The ring marks the checkpoint picked as the best so far.')
+  if (state.visible.size > 1) out.push('Grey lines are the other runs you switched on.')
   if (run.status === 'running' && !stale(run) && run.stepLimit && run.stepsPerSecond && run.step < run.stepLimit) {
     const h = (run.stepLimit - run.step) / run.stepsPerSecond / 3600
     out.push(`\nAt ${run.stepsPerSecond} steps a second, step ${fmt(run.stepLimit)} is about ${Math.round(h)} hours away. The run stops sooner if it reaches its ${run.timeLimitHours ? run.timeLimitHours + '-hour ' : ''}time limit or the green line stops improving.`)
   }
-  if (DISCARDED.has(run.status)) out.unshift(`<b>This run was discarded.</b> ${esc(run.reason || '')} Its test sets differed or overlapped with training, so don't compare its scores with other runs.\n`)
-  return out.join(' ').split('\n').map(t => `<p class="chart-note">${t.trim()}</p>`).join('')
+  return out.join(' ').split('\n').filter(t => t.trim()).map(t => `<p class="chart-note">${t.trim()}</p>`).join('')
 }
 
-function drawCursor(run) {
-  const s = state.cursor
-  if (s == null) return
-  const cp = (run.checkpoints || []).find(c => c.step === s)
-  const L = charts.loss, parts = [`<b>Step ${fmt(s)}</b>${s === run.bestStep ? ' (best so far)' : ''}`]
-  if (L) {
-    const x = L.X(s), g = $('#loss-cursor'), dots = []
-    let near = null
-    for (const p of L.tl) if (!near || Math.abs(p[0] - s) < Math.abs(near[0] - s)) near = p
-    if (near) { parts.push(`training <b>${near[1].toFixed(2)}</b>`); dots.push(`<circle cx="${L.X(near[0])}" cy="${L.Y(near[1])}" r="4" fill="var(--blue)" stroke="var(--paper)" stroke-width="1.5"/>`) }
-    if (cp && cp.loss != null) { parts.push(`held-out <b>${cp.loss.toFixed(2)}</b>`); dots.push(`<circle cx="${x}" cy="${L.Y(cp.loss)}" r="4.5" fill="var(--green)" stroke="var(--paper)" stroke-width="1.5"/>`) }
-    if (g) g.innerHTML = `<line class="cursor" x1="${x}" x2="${x}" y1="${L.f.m.t}" y2="${L.f.h - L.f.m.b}"/>${dots.join('')}`
+/* Zoom strip */
+function renderBrush() {
+  const box = $('#brush'), focus = focusRun()
+  if (!focus || !C.loss) { box.innerHTML = ''; C.brush = null; return }
+  const W = Math.max(240, Math.round(box.clientWidth)), H = 46, m = {l: C.loss.f.m.l, r: C.loss.f.m.r}
+  const [d0, d1] = fullDomain()
+  const X = s => m.l + (s - d0) / (d1 - d0) * (W - m.l - m.r)
+  const o = []
+  for (const r of visibleRuns().sort((a, b) => (a.id === state.focus) - (b.id === state.focus))) {
+    const tl = (r.trainingLoss || []).slice(Math.floor((r.trainingLoss || []).length * 0.03))
+    if (tl.length < 2) continue
+    const lo = Math.min(...tl.map(p => p[1])), hi = Math.max(...tl.map(p => p[1]))
+    o.push(`<polyline class="${r.id === state.focus ? 'train' : 'other'}" points="${tl.map(p => `${X(p[0]).toFixed(1)},${(6 + (hi - p[1]) / (hi - lo || 1) * (H - 12)).toFixed(1)}`).join(' ')}"/>`)
   }
-  $('#loss-readout').innerHTML = parts.join(', ')
-  for (const P of charts.panels || []) {
-    const p = P.pts.find(q => q.step === s), g = P.el.querySelector('.acc-cursor'), r = $(`#acc-r${P.i}`)
-    if (!p) { if (g) g.innerHTML = ''; if (r) r.innerHTML = `Not measured at step ${fmt(s)}.`; continue }
-    const x = P.X(s)
-    g.innerHTML = `<line class="cursor" x1="${x}" x2="${x}" y1="${P.g.m.t}" y2="${P.g.h - P.g.m.b}"/><circle cx="${x}" cy="${P.Y(p.t3)}" r="4" fill="var(--green-soft)" stroke="var(--paper)" stroke-width="1.5"/><circle cx="${x}" cy="${P.Y(p.t1)}" r="4" fill="var(--green)" stroke="var(--paper)" stroke-width="1.5"/>`
-    r.innerHTML = `First guess right <b>${pct(p.t1)}</b>, in top three <b>${pct(p.t3)}</b> of ${fmt(p.n)} prompts`
-  }
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect x="${m.l}" y="0.5" width="${W - m.l - m.r}" height="${H - 1}" fill="none" stroke="var(--rule)"/>${o.join('')}<g id="brush-win"></g></svg>`
+  C.brush = {X, W, H, m, d0, d1, inv: x => d0 + (x - m.l) / (W - m.l - m.r) * (d1 - d0)}
+  drawWindow()
 }
-
-function snapTo(clientX, svg, X) {
-  const rect = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal
-  const x = (clientX - rect.left) * vb.width / rect.width
-  let best = null
-  for (const s of charts.snaps || []) if (best == null || Math.abs(X(s) - x) < Math.abs(X(best) - x)) best = s
-  return best
+function drawWindow() {
+  const B = C.brush
+  if (!B) return
+  const [a, b] = viewDomain(), xa = B.X(a), xb = B.X(b)
+  $('#brush-win').innerHTML = `<rect class="win${state.zoom ? '' : ' full'}" x="${xa}" y="1" width="${Math.max(2, xb - xa)}" height="${B.H - 2}"/>
+    <rect class="handle" x="${xa - 2}" y="${B.H / 2 - 10}" width="4" height="20" rx="2"/><rect class="handle" x="${xb - 2}" y="${B.H / 2 - 10}" width="4" height="20" rx="2"/>`
+  $('#zoom-reset').hidden = !state.zoom
+  $('#brush').setAttribute('aria-valuetext', state.zoom ? `Steps ${fmt(Math.round(a))} to ${fmt(Math.round(b))}` : 'All steps')
 }
-function onPoint(e) {
-  const svg = e.target.closest('svg')
-  if (!svg || !e.target.dataset.hit) return
-  const run = state.runs.find(r => r.id === state.selected)
-  const host = svg.parentElement
-  const X = host.id === 'loss' ? charts.loss && charts.loss.X : (charts.panels.find(p => p.el === host) || {}).X
-  if (!run || !X) return
-  const s = snapTo(e.clientX, svg, X)
-  if (s != null && s !== state.cursor) { state.cursor = s; drawCursor(run) }
+function setZoom(a, b) {
+  const [d0, d1] = fullDomain(), minW = Math.max(30, (d1 - d0) * 0.01)
+  if (b - a < minW) { const c = (a + b) / 2; a = c - minW / 2; b = c + minW / 2 }
+  if (a < d0) { b += d0 - a; a = d0 }
+  if (b > d1) { a -= b - d1; b = d1 }
+  a = Math.max(d0, a)
+  state.zoom = (a - d0) + (d1 - b) < (d1 - d0) * 0.005 ? null : [a, b]
+  scheduleZoom()
 }
-document.addEventListener('pointerdown', onPoint)
-document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) onPoint(e) })
-$('#loss').addEventListener('keydown', e => {
-  const snaps = charts.snaps || [], i = snaps.indexOf(state.cursor)
-  const run = state.runs.find(r => r.id === state.selected)
-  let j = null
-  if (e.key === 'ArrowLeft') j = Math.max(0, i - 1)
-  else if (e.key === 'ArrowRight') j = Math.min(snaps.length - 1, i + 1)
-  else if (e.key === 'Home') j = 0
-  else if (e.key === 'End') j = snaps.length - 1
-  if (j == null || !run) return
+let zoomFrame = 0
+function scheduleZoom() {
+  if (zoomFrame) return
+  zoomFrame = requestAnimationFrame(() => { zoomFrame = 0; renderLoss(); renderPanels(); drawWindow(); drawPick() })
+}
+let brushDrag = null
+$('#brush').addEventListener('pointerdown', e => {
+  const B = C.brush
+  if (!B) return
+  const svg = $('#brush svg'), rect = svg.getBoundingClientRect(), x = (e.clientX - rect.left) * B.W / rect.width
+  const [a, b] = viewDomain(), xa = B.X(a), xb = B.X(b), grab = 14 * B.W / rect.width
+  const mode = Math.abs(x - xa) < grab ? 'left' : Math.abs(x - xb) < grab ? 'right' : x > xa && x < xb && state.zoom ? 'pan' : 'new'
+  brushDrag = {mode, start: B.inv(x), a, b, scale: B.W / rect.width, left: rect.left}
+  $('#brush').setPointerCapture(e.pointerId)
   e.preventDefault()
-  state.cursor = snaps[j]
-  drawCursor(run)
+})
+$('#brush').addEventListener('pointermove', e => {
+  const B = C.brush, d = brushDrag
+  if (!B || !d) return
+  const s = B.inv((e.clientX - d.left) * d.scale)
+  if (d.mode === 'left') setZoom(Math.min(s, d.b - 1), d.b)
+  else if (d.mode === 'right') setZoom(d.a, Math.max(s, d.a + 1))
+  else if (d.mode === 'pan') setZoom(d.a + s - d.start, d.b + s - d.start)
+  else if (Math.abs(s - d.start) > (B.d1 - B.d0) * 0.01) setZoom(Math.min(s, d.start), Math.max(s, d.start))
+})
+const endBrush = e => {
+  const d = brushDrag
+  brushDrag = null
+  if (d && d.mode === 'new' && C.brush && e.type === 'pointerup') {
+    // A tap on the strip centres the current window there.
+    const s = C.brush.inv((e.clientX - d.left) * d.scale)
+    if (Math.abs(s - d.start) <= (C.brush.d1 - C.brush.d0) * 0.01) {
+      const [a, b] = viewDomain(), w = state.zoom ? b - a : (C.brush.d1 - C.brush.d0) * 0.25
+      setZoom(s - w / 2, s + w / 2)
+    }
+  }
+}
+$('#brush').addEventListener('pointerup', endBrush)
+$('#brush').addEventListener('pointercancel', endBrush)
+$('#brush').addEventListener('keydown', e => {
+  const [a, b] = viewDomain(), w = b - a
+  const moves = {ArrowLeft: [-w * 0.1, -w * 0.1], ArrowRight: [w * 0.1, w * 0.1], ArrowUp: [w * 0.15, -w * 0.15], ArrowDown: [-w * 0.2, w * 0.2]}
+  if (e.key === 'Escape' || e.key === 'Home') { state.zoom = null; scheduleZoom(); e.preventDefault(); return }
+  const mv = moves[e.key]
+  if (!mv) return
+  e.preventDefault()
+  setZoom(a + mv[0], b + mv[1])
+})
+$('#zoom-reset').addEventListener('click', () => { state.zoom = null; scheduleZoom() })
+
+/* Accuracy panels for the main run */
+function renderPanels() {
+  const run = focusRun(), panels = $('#panels')
+  C.panels = []
+  if (!run || !C.loss) {
+    if (!run) { panels.innerHTML = ''; return }
+  }
+  const groups = suites(run), keys = [...groups.keys()]
+  const sig = run.id + '|' + keys.join(',')
+  if (panels.dataset.sig !== sig) {
+    panels.dataset.sig = sig
+    panels.innerHTML = keys.map((k, i) => `<div class="panel"><h3>${esc((SUITE[k] || [human(k)])[0])}</h3><p class="quiet" style="font-size:0.88rem;margin:0.1rem 0 0">${esc((SUITE[k] || [, ''])[1])}</p><p class="readout" id="acc-r${i}"></p><div class="plot" id="acc-${i}"></div></div>`).join('')
+  }
+  const [x0, x1] = C.loss ? [C.loss.x0, C.loss.x1] : viewDomain()
+  keys.forEach((k, i) => {
+    const pts = groups.get(k), el = $(`#acc-${i}`), w = Math.max(260, Math.round(el.clientWidth)), ph = w < 420
+    const g = frame(w, ph ? 140 : 160, {t: 10, r: 8, b: 22, l: 36})
+    const PX = s => g.m.l + (s - x0) / (x1 - x0) * g.iw
+    const top = Math.max(0.1, Math.ceil(Math.max(...pts.map(p => p.t3)) * 10) / 10)
+    const PY = v => g.m.t + (top - v) / top * g.ih
+    const o = [`<defs><clipPath id="clip-acc-${i}"><rect x="${g.m.l - 4}" y="0" width="${g.iw + 8}" height="${g.h - g.m.b + 4}"/></clipPath></defs>`]
+    ;(ph ? [0, top] : [0, top / 2, top]).forEach(v => o.push(`<line class="grid" x1="${g.m.l}" x2="${g.w - g.m.r}" y1="${PY(v)}" y2="${PY(v)}"/><text x="${g.m.l - 6}" y="${PY(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`))
+    o.push(`<line class="axis" x1="${g.m.l}" x2="${g.w - g.m.r}" y1="${g.h - g.m.b}" y2="${g.h - g.m.b}"/>`)
+    o.push(`<text x="${g.m.l}" y="${g.h - 6}">${x0 === 0 ? 'step 0' : kfmt(x0)}</text><text x="${g.w - g.m.r}" y="${g.h - 6}" text-anchor="end">${kfmt(x1)}</text>`)
+    const lines = []
+    for (const [key, cls, dot] of [['t3', 't3', 'dot3'], ['t1', 'held', 'dot']]) {
+      lines.push(`<polyline class="${cls}" points="${pts.map(p => `${PX(p.step).toFixed(1)},${PY(p[key]).toFixed(1)}`).join(' ')}"/>`)
+      const inside = pts.filter(p => p.step >= x0 && p.step <= x1)
+      if (inside.length < 14) inside.forEach(p => lines.push(`<circle class="${dot}" cx="${PX(p.step)}" cy="${PY(p[key])}" r="2.6"/>`))
+    }
+    o.push(`<g clip-path="url(#clip-acc-${i})">${lines.join('')}</g>`)
+    const inside = pts.filter(p => p.step >= x0 && p.step <= x1)
+    if (inside.length) {
+      const lp = inside[inside.length - 1], room = g.w - g.m.r - PX(lp.step) > 84
+      let y1 = PY(lp.t1), y3 = PY(lp.t3)
+      if (y1 - y3 < 15) { y3 -= (15 - (y1 - y3)) / 2; y1 = y3 + 15 }
+      const lx = room ? PX(lp.step) + 8 : PX(lp.step) - 8, anchor = room ? 'start' : 'end'
+      o.push(`<text class="lbl-green" x="${lx}" y="${(room ? y3 + 4 : y3 - 6).toFixed(1)}" text-anchor="${anchor}" style="opacity:.85">top three</text>`)
+      o.push(`<text class="lbl-green" x="${lx}" y="${(room ? y1 + 4 : y1 + 16).toFixed(1)}" text-anchor="${anchor}">first guess</text>`)
+    }
+    const latest = pts[pts.length - 1]
+    el.innerHTML = `<svg viewBox="0 0 ${g.w} ${g.h}" width="${g.w}" height="${g.h}" role="img" aria-label="${esc((SUITE[k] || [human(k)])[0])}: latest ${pct(latest.t1)} first guess, ${pct(latest.t3)} in top three">${o.join('')}<g class="acc-cursor"></g><rect x="${g.m.l}" y="0" width="${g.iw}" height="${g.h}" fill="transparent" data-hit="acc"/></svg>`
+    C.panels.push({el, X: PX, Y: PY, pts, g, i})
+  })
+}
+
+/* Inspecting a point */
+function defaultPick() {
+  const run = focusRun()
+  if (!run) return null
+  const held = (run.checkpoints || []).filter(c => c.loss != null)
+  const b = held.find(c => c.step === run.bestStep) || held.at(-1)
+  if (b) return {run: run.id, kind: 'held', step: b.step}
+  const tl = run.trainingLoss || []
+  if (tl.length) return {run: run.id, kind: 'train', step: tl.at(-1)[0]}
+  const cp = (run.checkpoints || []).at(-1)
+  return cp ? {run: run.id, kind: 'acc', step: cp.step} : null
+}
+function drawPick() {
+  if (!state.pick || !runById(state.pick.run)) state.pick = defaultPick()
+  const p = state.pick, L = C.loss, readout = $('#loss-readout')
+  if (!p) { readout.textContent = ''; return }
+  const run = runById(p.run), main = run.id === state.focus
+  let loss = null, time = ''
+  if (p.kind === 'held') {
+    const c = (run.checkpoints || []).find(c => c.step === p.step)
+    loss = c && c.loss
+    if (c && c.evaluatedAt) time = `checked ${when(c.evaluatedAt)}`
+  } else if (p.kind === 'train') {
+    const t = (run.trainingLoss || []).find(q => q[0] === p.step)
+    loss = t && t[1]
+    const est = timeAt(run, p.step)
+    if (est) time = `about ${when(est)}`
+  }
+  const g = $('#loss-cursor')
+  if (g && L && loss != null && p.step >= L.x0 && p.step <= L.x1) {
+    const x = L.X(p.step), y = L.Y(loss)
+    const fill = !main ? 'var(--quiet)' : p.kind === 'held' ? 'var(--green)' : 'var(--blue)'
+    g.innerHTML = `<line class="cursor" x1="${x}" x2="${x}" y1="${L.f.m.t}" y2="${L.f.h - L.f.m.b}"/><circle cx="${x}" cy="${y}" r="5" fill="${fill}" stroke="var(--paper)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="8" fill="none" stroke="var(--ink)" stroke-width="1"/>`
+  } else if (g) g.innerHTML = ''
+  const what = p.kind === 'held' ? 'held-out loss' : 'training loss'
+  readout.innerHTML = `${esc(run.title)}, <b>step ${fmt(p.step)}</b>${p.step === run.bestStep && main ? ' (best so far)' : ''}` +
+    (loss != null ? `: ${what} <b>${loss.toFixed(2)}</b>` : '') + (time ? `, ${esc(time)}` : '')
+  // Accuracy panels follow the nearest checkpoint of the main run.
+  for (const P of C.panels || []) {
+    const cur = P.el.querySelector('.acc-cursor'), r = $(`#acc-r${P.i}`)
+    let q = null
+    if (main) for (const pt of P.pts) if (!q || Math.abs(pt.step - p.step) < Math.abs(q.step - p.step)) q = pt
+    if (!q || !cur) { if (cur) cur.innerHTML = ''; if (r) r.innerHTML = main ? '' : 'Showing the main run only.'; continue }
+    const x = P.X(q.step), visible = q.step >= C.loss?.x0 && q.step <= C.loss?.x1
+    cur.innerHTML = visible ? `<line class="cursor" x1="${x}" x2="${x}" y1="${P.g.m.t}" y2="${P.g.h - P.g.m.b}"/><circle cx="${x}" cy="${P.Y(q.t3)}" r="4" fill="var(--green-soft)" stroke="var(--paper)" stroke-width="1.5"/><circle cx="${x}" cy="${P.Y(q.t1)}" r="4" fill="var(--green)" stroke="var(--paper)" stroke-width="1.5"/>` : ''
+    r.innerHTML = `Step ${fmt(q.step)}: first guess right <b>${pct(q.t1)}</b>, in top three <b>${pct(q.t3)}</b> of ${fmt(q.n)} prompts`
+  }
+}
+function svgPoint(e, svg) {
+  const rect = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal
+  return {x: (e.clientX - rect.left) * vb.width / rect.width, y: (e.clientY - rect.top) * vb.height / rect.height, scale: vb.width / rect.width}
+}
+function pickNear(pt) {
+  const L = C.loss
+  if (!L) return
+  let best = null, bd = Infinity
+  for (const h of L.hits) {
+    const d = (h.x - pt.x) ** 2 + ((h.y - pt.y) * 0.5) ** 2
+    if (d < bd) { bd = d; best = h }
+  }
+  if (best && (!state.pick || state.pick.run !== best.run || state.pick.step !== best.step || state.pick.kind !== best.kind)) {
+    state.pick = {run: best.run, kind: best.kind, step: best.step}
+    drawPick()
+  }
+}
+function pickFromPanel(e, svg, P) {
+  const pt = svgPoint(e, svg)
+  let q = null
+  for (const p of P.pts) if (!q || Math.abs(P.X(p.step) - pt.x) < Math.abs(P.X(q.step) - pt.x)) q = p
+  const run = focusRun()
+  if (!q || !run) return
+  const c = (run.checkpoints || []).find(c => c.step === q.step)
+  state.pick = {run: run.id, kind: c && c.loss != null ? 'held' : 'acc', step: q.step}
+  drawPick()
+}
+let lossDrag = null
+document.addEventListener('pointerdown', e => {
+  const hit = e.target.dataset && e.target.dataset.hit
+  if (!hit) return
+  const svg = e.target.closest('svg')
+  if (hit === 'loss') {
+    const pt = svgPoint(e, svg)
+    pickNear(pt)
+    if (e.pointerType === 'mouse' && e.button === 0) { lossDrag = {x: pt.x, svg}; svg.setPointerCapture(e.pointerId) }
+  } else {
+    const P = (C.panels || []).find(P => P.el.contains(svg))
+    if (P) pickFromPanel(e, svg, P)
+  }
+})
+document.addEventListener('pointermove', e => {
+  if (lossDrag) {
+    const pt = svgPoint(e, lossDrag.svg), sel = $('#loss-sel')
+    if (Math.abs(pt.x - lossDrag.x) > 6 && sel) {
+      const a = Math.max(C.loss.f.m.l, Math.min(pt.x, lossDrag.x)), b = Math.min(C.loss.f.w - C.loss.f.m.r, Math.max(pt.x, lossDrag.x))
+      sel.setAttribute('x', a); sel.setAttribute('width', b - a); sel.setAttribute('visibility', 'visible')
+    } else pickNear(pt)
+    return
+  }
+  const hit = e.target.dataset && e.target.dataset.hit
+  if (!hit || (e.pointerType !== 'mouse' && !e.buttons)) return
+  const svg = e.target.closest('svg')
+  if (hit === 'loss') pickNear(svgPoint(e, svg))
+  else { const P = (C.panels || []).find(P => P.el.contains(svg)); if (P) pickFromPanel(e, svg, P) }
+})
+document.addEventListener('pointerup', e => {
+  if (!lossDrag) return
+  const pt = svgPoint(e, lossDrag.svg), L = C.loss, x0 = lossDrag.x
+  lossDrag = null
+  if (L && Math.abs(pt.x - x0) > 8) {
+    const inv = x => L.x0 + (x - L.f.m.l) / L.f.iw * (L.x1 - L.x0)
+    setZoom(inv(Math.min(pt.x, x0)), inv(Math.max(pt.x, x0)))
+  } else {
+    const sel = $('#loss-sel')
+    if (sel) sel.setAttribute('visibility', 'hidden')
+  }
+})
+$('#loss').addEventListener('keydown', e => {
+  const run = focusRun(), L = C.loss
+  if (!run || !L) return
+  const own = L.hits.filter(h => h.run === run.id && h.kind === (L.hits.some(q => q.run === run.id && q.kind === 'held') ? 'held' : 'train'))
+  let i = own.findIndex(h => state.pick && h.step === state.pick.step && h.run === state.pick.run && h.kind === state.pick.kind)
+  const n = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: own.length - 1}[e.key]
+  if (n == null || !own.length) return
+  e.preventDefault()
+  const h = own[Math.max(0, Math.min(own.length - 1, i < 0 ? own.length - 1 : n))]
+  state.pick = {run: h.run, kind: h.kind, step: h.step}
+  drawPick()
 })
 
-function select(id, scroll) {
-  if (id === state.selected) { if (scroll) $('#chart-title').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); return }
-  state.selected = id
-  state.cursor = null
-  renderRuns()
-  renderCharts()
-  if (scroll) $('#chart-title').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})
+function setFocus(id, scroll) {
+  if (id !== state.focus) {
+    state.focus = id
+    state.visible.add(id)
+    state.zoom = null
+    state.pick = null
+    renderRuns()
+    renderChips()
+    renderCharts()
+  }
+  if (scroll) $('#chart-title').scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'})
 }
 $('#runs').addEventListener('click', e => {
   const b = e.target.closest('button[data-run]')
-  if (b) select(b.dataset.run, innerWidth < 1100)
+  if (b) setFocus(b.dataset.run, innerWidth < 1100)
 })
 
 /* Timeline */
@@ -796,18 +1119,18 @@ function renderTimeline() {
   if (!ev) return
   const actors = ev.actors || {}
   const shape = a => `<span class="shape ${esc(a && a.shape)}" style="--c:${COLORS[a && a.color] || 'var(--ink)'}" aria-hidden="true"></span>`
-  $('#cast').innerHTML = Object.values(actors).map(a => `<li>${shape(a)}<span><b>${esc(a.name)}</b>: ${esc((a.role || '').toLowerCase())}</span></li>`).join('')
-  const titleOf = id => (state.runs.find(r => r.id === id) || {}).title
+  const castBtn = (id, inner) => `<button type="button" class="chip" data-actor="${esc(id)}" aria-pressed="${!state.hiddenActors.has(id)}">${inner}</button>`
+  $('#cast').innerHTML = Object.entries(actors).map(([id, a]) => castBtn(id, `${shape(a)}<span><b>${esc(a.name)}</b> <small>${esc(lower(a.role || ''))}</small></span>`)).join('') +
+    castBtn('log', `<span class="shape log" aria-hidden="true"></span><span><b>Training logs</b> <small>runs starting and ending</small></span>`)
   const items = (ev.events || []).map(e => ({...e, day: e.date ? e.date.slice(0, 10) : null}))
-  // Run starts and finishes come from the training logs. Day groups follow
-  // the timezone the narrative dates were written in.
+  // Run starts and ends come from runs.json. Day groups follow the timezone the narrative dates use.
   const tz = (ev.events || []).map(e => /([+-])(\d\d):(\d\d)$/.exec(e.date || '')).find(Boolean)
   const offset = tz ? (tz[1] === '-' ? -1 : 1) * (+tz[2] * 60 + +tz[3]) * 60000 : 0
   for (const r of state.runs) {
     if (!r.startedAt) continue
     const add = (iso, title) => {
       const d = new Date(iso)
-      const item = {id: `log-${r.id}-${title}`, log: true, title, runId: r.id, day: new Date(d.getTime() + offset).toISOString().slice(0, 10)}
+      const item = {id: `log-${r.id}-${title}`, log: true, actor: 'log', title, runId: r.id, day: new Date(d.getTime() + offset).toISOString().slice(0, 10)}
       const at = items.findIndex(x => x.day === item.day && x.date && x.date.length > 10 && new Date(x.date) > d)
       const lastOfDay = items.map(x => x.day).lastIndexOf(item.day)
       const after = items.findIndex(x => x.day && x.day > item.day)
@@ -826,17 +1149,37 @@ function renderTimeline() {
   }
   days.sort((a, b) => a.key === 'next' ? 1 : b.key === 'next' ? -1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
   const dayName = k => k === 'next' ? 'Still to do' : new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC'})
+  const open = new Set([...document.querySelectorAll('#timeline details[open]')].map(d => d.dataset.id))
   $('#timeline').innerHTML = days.map(d => `<div class="day"><h3>${esc(dayName(d.key))}</h3><ol>${d.items.map(it => {
-    if (it.log) return `<li class="ev log"><span class="shape log" aria-hidden="true"></span><div><p class="ev-title">${esc(it.title)}, from the training log</p></div></li>`
+    if (it.log) return `<li class="ev log" data-actor="log"><span class="shape log" aria-hidden="true"></span><div><p class="ev-title">${esc(it.title)}</p></div></li>`
     const a = actors[it.actor] || {name: human(it.actor)}
-    const run = it.runId && titleOf(it.runId)
-    const linkable = run && hasMetrics(state.runs.find(r => r.id === it.runId))
-    return `<li class="ev ${esc(it.kind)}">${shape(a)}<div><p class="ev-title">${esc(it.title)}</p><p class="ev-who">${esc(a.name)}, ${esc(KIND[it.kind] || human(it.kind).toLowerCase())}</p><p class="ev-detail">${esc(it.detail)}</p>${linkable ? `<button class="link" type="button" data-run="${esc(it.runId)}">Show ${esc(run)} in the chart</button>` : ''}</div></li>`
+    const run = runById(it.runId)
+    const link = hasMetrics(run) ? `<button class="link" type="button" data-run="${esc(it.runId)}">Show ${esc(run.title)} in the chart</button>` : ''
+    return `<li class="ev ${esc(it.kind)}" data-actor="${esc(it.actor)}">${shape(a)}<details class="ev-body" data-id="${esc(it.id)}"${open.has(it.id) ? ' open' : ''}><summary><span class="ev-title">${esc(it.title)}<span class="more">more</span></span><span class="ev-who">${esc(a.name)}, ${esc(KIND[it.kind] || lower(human(it.kind)))}</span></summary><p class="ev-detail">${esc(it.detail)}</p>${link}</details></li>`
   }).join('')}</ol></div>`).join('')
+  applyFilter()
 }
+function applyFilter() {
+  for (const li of document.querySelectorAll('#timeline .ev')) li.hidden = state.hiddenActors.has(li.dataset.actor)
+  for (const d of document.querySelectorAll('#timeline .day')) d.hidden = !d.querySelector('.ev:not([hidden])')
+  for (const b of document.querySelectorAll('#cast .chip')) b.setAttribute('aria-pressed', !state.hiddenActors.has(b.dataset.actor))
+}
+$('#cast').addEventListener('click', e => {
+  const b = e.target.closest('button[data-actor]')
+  if (!b) return
+  const id = b.dataset.actor
+  state.hiddenActors.has(id) ? state.hiddenActors.delete(id) : state.hiddenActors.add(id)
+  applyFilter()
+})
+$('#tl-open').addEventListener('click', () => {
+  const all = [...document.querySelectorAll('#timeline details')]
+  const openAll = all.some(d => !d.open)
+  all.forEach(d => { d.open = openAll })
+  $('#tl-open').textContent = openAll ? 'Close all' : 'Open all'
+})
 $('#timeline').addEventListener('click', e => {
   const b = e.target.closest('button[data-run]')
-  if (b) select(b.dataset.run, true)
+  if (b) setFocus(b.dataset.run, true)
 })
 
 /* Data */
@@ -851,13 +1194,16 @@ async function refresh() {
   if (runs.status === 'fulfilled') { state.runs = runs.value.runs || []; state.latest = runs.value.latestTrainingAt }
   if (events.status === 'fulfilled') state.events = events.value
   if (!state.failed) state.fetched = new Date().toISOString()
-  if (!state.selected || !state.runs.some(r => r.id === state.selected && hasMetrics(r))) {
-    const cand = state.events && state.events.current && state.events.current.candidateRunId
-    const pick = state.runs.find(r => r.id === cand && hasMetrics(r)) || state.runs.filter(hasMetrics).at(-1)
-    state.selected = pick ? pick.id : null
+  for (const id of [...state.visible]) if (!hasMetrics(runById(id))) state.visible.delete(id)
+  if (!hasMetrics(focusRun())) {
+    const pick = runById(candidateId())
+    state.focus = (hasMetrics(pick) ? pick : state.runs.filter(hasMetrics).at(-1) || {}).id || null
+    state.pick = null
   }
+  if (state.focus) state.visible.add(state.focus)
   renderStatus()
   renderRuns()
+  renderChips()
   renderCharts()
   renderTimeline()
   $('#fresh').textContent = state.latest ? `Last training activity: ${when(state.latest)}, your time.` : ''
@@ -887,12 +1233,46 @@ $('#toy-step').addEventListener('click', () => {
 $('#toy-reset').addEventListener('click', () => { logits = toy.start.slice(); steps = 0; drawToy() })
 drawToy()
 
+/* Token splitter: Viterbi over the model's real unigram vocabulary, loaded on first use */
+let tokenizer = null, tokLoading = null
+function loadTokenizer() {
+  if (!tokLoading) tokLoading = getJSON('tokens.json').then(data => {
+    const map = new Map(), pieces = data.pieces.split('\n')
+    let maxLen = 0
+    pieces.forEach((p, i) => { map.set(p, data.scores[i]); maxLen = Math.max(maxLen, p.length) })
+    tokenizer = word => {
+      const s = word + '▁', n = s.length, best = new Array(n + 1).fill(-Infinity), back = new Array(n + 1).fill(0)
+      best[0] = 0
+      for (let i = 1; i <= n; i++) for (let j = Math.max(0, i - maxLen); j < i; j++) {
+        const v = map.get(s.slice(j, i))
+        if (v !== undefined && best[j] + v > best[i]) { best[i] = best[j] + v; back[i] = j }
+      }
+      const out = []
+      for (let i = n; i > 0; i = back[i]) out.unshift(s.slice(back[i], i))
+      return out
+    }
+  }).catch(() => { tokLoading = null; throw new Error('vocabulary') })
+  return tokLoading
+}
+async function splitTyped() {
+  const raw = $('#tok-in').value, clean = raw.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim()
+  const out = $('#tok-out'), note = $('#tok-note')
+  if (!clean) { out.innerHTML = ''; note.textContent = "This uses the model's real vocabulary, loaded when you start typing."; return }
+  try { await loadTokenizer() } catch { note.textContent = "Couldn't load the vocabulary. Try again in a moment."; return }
+  if ($('#tok-in').value !== raw) return
+  const pieces = clean.split(' ').flatMap(w => tokenizer(w))
+  out.innerHTML = pieces.map(p => p === '▁' ? '<span class="end">␣</span>' : `<span>${esc(p.replace('▁', '␣'))}</span>`).join('') + `<em>${pieces.length} token${pieces.length === 1 ? '' : 's'}</em>`
+  note.textContent = clean !== raw.toLowerCase().trim().replace(/\s+/g, ' ') ? 'Only the letters a to z are split here; the rest was left out.' : 'Split with the same vocabulary the keyboard model uses.'
+}
+$('#tok-in').addEventListener('focus', () => { loadTokenizer().catch(() => {}) }, {once: true})
+$('#tok-in').addEventListener('input', splitTyped)
+
 /* Split figure: pages, and one test sentence that repeats eight training words */
 $('#pages').innerHTML = Array.from({length: 16}, (_, i) => `<span class="pg${[2, 9, 13].includes(i) ? ' test' : ''}"><i></i><i style="width:80%"></i><i style="width:90%"></i><i style="width:60%"></i></span>`).join('')
 const widths = [22, 30, 16, 26, 34, 20, 28, 18, 24, 30, 14, 26]
-const line = (from, label) => `<small>${label}</small><span class="blocks">` + widths.map((w, i) => `<i class="${i >= from && i < from + 8 ? 'm8' : ''}" style="flex:${w}"></i>`).join('') + '</span>'
-$('#l-train').innerHTML = line(2, 'A training sentence')
-$('#l-test').innerHTML = line(3, 'A test sentence with the same eight words, removed')
+const line = (ws, from, label) => `<small>${label}</small><span class="blocks">` + ws.map((w, i) => `<i class="${i >= from && i < from + 8 ? 'm8' : ''}" style="flex:${w}"></i>`).join('') + '</span>'
+$('#l-train').innerHTML = line(widths, 2, 'A training sentence')
+$('#l-test').innerHTML = line([20, 12, 26, ...widths.slice(2, 10), 22], 3, 'A test sentence with the same eight words, removed')
 </script>
 </body>
 </html>
