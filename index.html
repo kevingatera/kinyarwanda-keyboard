@@ -1,30 +1,898 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kinyarwanda keyboard training</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teaching a keyboard Kinyarwanda</title>
+<meta name="description" content="How an open-source Android keyboard is learning to predict and autocorrect Kinyarwanda, with the training tracked live.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111518" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kevingatera.github.io/kinyarwanda-keyboard/">
+<meta property="og:title" content="Teaching a keyboard Kinyarwanda">
+<meta property="og:description" content="How an open-source Android keyboard is learning to predict and autocorrect Kinyarwanda, with the training tracked live.">
+<meta property="og:image" content="https://kevingatera.github.io/kinyarwanda-keyboard/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="A falling training-loss curve beside the word mwaramutse split into six tokens.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Teaching a keyboard Kinyarwanda">
+<meta name="twitter:description" content="How an open-source Android keyboard is learning to predict and autocorrect Kinyarwanda, with the training tracked live.">
+<meta name="twitter:image" content="https://kevingatera.github.io/kinyarwanda-keyboard/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='5' width='28' height='22' rx='5' fill='%230086bf'/%3E%3Crect x='8' y='20' width='16' height='3' rx='1.5' fill='%23fad201'/%3E%3C/svg%3E">
+<style>
+:root {
+  --paper: #ffffff; --ink: #14181b; --quiet: #59636b; --rule: #d8dde1; --faint: #f2f4f6;
+  --blue: #0086bf; --blue-text: #006a98; --blue-wash: #e2f1f9;
+  --yellow: #fad201; --yellow-wash: #fff4bd;
+  --green: #1f6b42; --green-soft: #86b99b; --green-wash: #e1efe6;
+  --chrome: #22282c; --chrome-key: #394045; --chrome-ink: #eef1f3;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111518; --ink: #eceff1; --quiet: #9aa5ad; --rule: #2c343a; --faint: #1a2024;
+    --blue: #45bdf0; --blue-text: #6fcdf5; --blue-wash: #0f2a37;
+    --yellow: #fad201; --yellow-wash: #3a3205;
+    --green: #5fc48a; --green-soft: #2f6b4a; --green-wash: #12291c;
+    --chrome: #1d2327; --chrome-key: #343c42; --chrome-ink: #eef1f3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111518; --ink: #eceff1; --quiet: #9aa5ad; --rule: #2c343a; --faint: #1a2024;
+  --blue: #45bdf0; --blue-text: #6fcdf5; --blue-wash: #0f2a37;
+  --yellow: #fad201; --yellow-wash: #3a3205;
+  --green: #5fc48a; --green-soft: #2f6b4a; --green-wash: #12291c;
+  --chrome: #1d2327; --chrome-key: #343c42; --chrome-ink: #eef1f3;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "tnum" 0;
+}
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 700px) { .wrap { padding: 0 32px; } }
+h1 { font-size: clamp(2.1rem, 7vw, 3.6rem); line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 1rem; font-weight: 750; max-width: 14ch; }
+h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 0.6rem; font-weight: 700; }
+h3 { font-size: 1.05rem; margin: 0; font-weight: 650; }
+p { margin: 0 0 0.9rem; }
+a { color: var(--blue-text); text-underline-offset: 0.15em; }
+.prose { max-width: 38rem; }
+.quiet { color: var(--quiet); }
+.num { font-variant-numeric: tabular-nums; }
+.blue { color: var(--blue-text); font-weight: 600; }
+.green { color: var(--green); font-weight: 600; }
+.tapped { background: var(--yellow-wash); box-shadow: inset 0 -0.2em 0 var(--yellow); font-weight: 600; padding: 0 0.1em; }
+code, .tok { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
+button { font: inherit; color: inherit; }
+
+/* Header */
+header { padding: 3rem 0 1.5rem; }
+@media (min-width: 900px) { header { padding: 5rem 0 2rem; } }
+@media (min-width: 1100px) {
+  header { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; column-gap: 4rem; align-items: end; }
+  header .status { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
+}
+.lede { font-size: 1.15rem; max-width: 36rem; }
+.status { max-width: 38rem; font-size: 1.05rem; border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1.5rem; }
+.status p { margin: 0 0 0.5rem; }
+.status b { font-variant-numeric: tabular-nums; }
+.caret { display: inline-block; width: 2px; height: 1.05em; background: var(--blue); vertical-align: -0.15em; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Tracker */
+.tracker { display: grid; gap: 2.5rem; padding: 1.5rem 0 3rem; }
+@media (min-width: 1100px) {
+  .tracker { grid-template-columns: minmax(0, 1fr) 21rem; gap: 3rem; align-items: start; }
+}
+.chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; align-items: baseline; }
+.readout { font-size: 0.92rem; color: var(--quiet); font-variant-numeric: tabular-nums; min-height: 1.5em; margin: 0.2rem 0 0.4rem; }
+.readout b { color: var(--ink); font-weight: 600; }
+.plot { position: relative; touch-action: pan-y; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--quiet); font-variant-numeric: tabular-nums; }
+svg .grid { stroke: var(--rule); stroke-width: 1; }
+svg .axis { stroke: var(--quiet); stroke-width: 1; }
+svg .train { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linejoin: round; }
+svg .held { fill: none; stroke: var(--green); stroke-width: 2; stroke-linejoin: round; }
+svg .t3 { fill: none; stroke: var(--green-soft); stroke-width: 2; stroke-linejoin: round; }
+svg .dot { fill: var(--green); }
+svg .dot3 { fill: var(--green-soft); }
+svg .lbl-blue { fill: var(--blue-text); font-weight: 600; }
+svg .lbl-green { fill: var(--green); font-weight: 600; }
+svg .lbl-ink { fill: var(--ink); }
+svg .phase { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .best { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+svg .cursor { stroke: var(--ink); stroke-width: 1; }
+svg .hatch-line { stroke: var(--rule); stroke-width: 1; }
+.chart-note { font-size: 0.95rem; color: var(--quiet); max-width: 40rem; margin-top: 0.6rem; }
+.panels { display: grid; gap: 1.5rem 2rem; margin-top: 2rem; }
+@media (min-width: 640px) { .panels { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); } }
+.panel h3 { font-size: 1rem; }
+.panel .readout { margin-bottom: 0.2rem; }
+.empty { padding: 2rem 0; color: var(--quiet); }
+
+/* Runs */
+.runs h2 { font-size: 1.25rem; }
+.runs ol { list-style: none; margin: 0.8rem 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.run { border-bottom: 1px solid var(--rule); }
+.run button, .run .static {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.8rem; width: 100%; text-align: left;
+  background: none; border: 0; padding: 0.85rem 0.5rem; cursor: pointer; border-radius: 0;
+}
+.run .static { cursor: default; }
+.run button:hover { background: var(--faint); }
+.run button[aria-pressed="true"] { background: var(--faint); }
+.run-title { font-weight: 650; }
+.run-title, .run-state { grid-column: 1; }
+.run-state { font-size: 0.9rem; }
+.run-reason { grid-column: 1 / -1; font-size: 0.92rem; color: var(--quiet); }
+.run-meta { grid-column: 1 / -1; font-size: 0.85rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.run .spark { grid-row: 1 / 3; grid-column: 2; align-self: center; width: 76px; height: 28px; }
+.run .spark polyline { fill: none; stroke: var(--blue); stroke-width: 1.4; }
+.run.discarded .run-title { color: var(--quiet); text-decoration: line-through; text-decoration-thickness: 1px; }
+.run.discarded .spark polyline { stroke: var(--quiet); }
+.state-live { color: var(--blue-text); font-weight: 600; }
+.showing { font-size: 0.85rem; color: var(--ink); }
+
+/* Explainer */
+.explain { padding: 2rem 0 1rem; }
+.explain > .prose:first-child h2 { font-size: 1.9rem; }
+.ex { display: grid; grid-template-areas: "a" "f" "b"; column-gap: 4rem; margin: 3rem 0; }
+.ex > .a { grid-area: a; } .ex > figure { grid-area: f; } .ex > .b { grid-area: b; }
+@media (min-width: 1000px) {
+  .ex { grid-template-columns: minmax(0, 36rem) minmax(0, 1fr); grid-template-areas: "a f" "b f"; align-items: start; }
+  .ex > .b { align-self: start; }
+  .ex > figure { margin-top: 0.3rem; }
+}
+figure { margin: 0.6rem 0 1.4rem; min-width: 0; }
+figcaption { font-size: 0.92rem; color: var(--quiet); margin-top: 0.7rem; max-width: 34rem; }
+
+/* Suggestion strip */
+.phone { max-width: 22rem; border: 1px solid var(--rule); border-radius: 18px; overflow: hidden; }
+.field { padding: 1rem 1rem 1.2rem; font-size: 1.1rem; }
+.strip { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--chrome); color: var(--chrome-ink); }
+.strip span { text-align: center; padding: 0.65rem 0.2rem; position: relative; }
+.strip span + span::before { content: ""; position: absolute; left: 0; top: 28%; bottom: 28%; width: 1px; background: #4c555b; }
+.strip .best { font-weight: 700; }
+.keys { background: var(--chrome); padding: 0 6px 8px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.keys span { background: var(--chrome-key); color: var(--chrome-ink); border-radius: 5px; text-align: center; font-size: 0.85rem; padding: 0.4rem 0; }
+
+/* Tokens */
+.words { display: grid; gap: 0.6rem; }
+.word { display: grid; grid-template-columns: 6.9rem 1fr; align-items: center; gap: 0.6rem; }
+.word b { font-weight: 600; font-size: 0.95rem; }
+.pieces { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.pieces span { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; padding: 0.1rem 0.4rem; background: var(--blue-wash); border: 1px solid var(--blue); border-radius: 4px; }
+.pieces span.end { color: var(--quiet); }
+.pieces em { font-style: normal; font-size: 0.85rem; color: var(--quiet); margin-left: 0.4rem; font-variant-numeric: tabular-nums; }
+
+/* Toy */
+.toy { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 0.9rem 0 1rem; max-width: 30rem; }
+.toy .ctx { font-size: 1.1rem; margin-bottom: 0.7rem; }
+.toy .ctx u { text-decoration: none; border-bottom: 2px solid var(--green); padding: 0 1.2em; }
+.row { display: grid; grid-template-columns: 5rem 1fr 3rem; align-items: center; gap: 0.6rem; margin: 0.3rem 0; font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+.bar { height: 14px; background: var(--faint); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--blue); transition: width 0.35s ease; }
+.row.target .bar i { background: var(--green); }
+.row.target span:first-child { color: var(--green); font-weight: 700; }
+.row span:last-child { text-align: right; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.9rem; }
+.btn { font-size: 0.95rem; padding: 0.5rem 1rem; min-height: 44px; border: 1.5px solid var(--ink); background: var(--paper); border-radius: 8px; cursor: pointer; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.toy .readout { margin: 0.6rem 0 0; }
+
+/* Typos */
+.damage { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 1rem; font-size: 1rem; margin: 0 0 1.2rem; }
+.damage dt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.damage dt mark { background: var(--yellow); color: #14181b; border-radius: 2px; padding: 0 1px; }
+.damage dd { margin: 0; color: var(--quiet); font-size: 0.92rem; align-self: center; }
+.seq { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 0.95rem; }
+.seq span { padding: 0.15rem 0.4rem; border-radius: 4px; }
+.seq .c { background: var(--blue-wash); }
+.seq .m { color: var(--quiet); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; padding: 0.15rem 0.1rem; }
+.seq .t { background: var(--yellow); color: #14181b; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.seq .r { background: var(--green); color: var(--paper); font-weight: 600; }
+.seq .to { color: var(--quiet); padding: 0 0.2rem; }
+
+/* Honest split */
+.pages { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 26rem; }
+.pg { aspect-ratio: 3 / 4; border: 1.5px solid var(--blue); border-radius: 3px; padding: 18% 14%; display: grid; align-content: start; gap: 12%; }
+.pg i { display: block; height: 3px; background: var(--blue); opacity: 0.45; border-radius: 2px; }
+.pg.test { border-color: var(--green); }
+.pg.test i { background: var(--green); }
+.match { margin-top: 1.1rem; display: grid; gap: 6px; max-width: 26rem; }
+.line small { display: block; font-size: 0.82rem; color: var(--quiet); margin-bottom: 3px; }
+.blocks { display: flex; gap: 3px; position: relative; }
+.blocks i { display: block; height: 9px; border-radius: 2px; background: var(--rule); }
+.line.trainl i.m8 { background: var(--blue); }
+.line.testl i.m8 { background: var(--green); }
+.line.testl .blocks::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 2px; margin-top: -1px; background: var(--ink); }
+.match { gap: 12px; }
+
+/* Timeline */
+.people { border-top: 1px solid var(--rule); padding: 3rem 0 2rem; }
+.cast { list-style: none; padding: 0; margin: 1rem 0 2rem; display: grid; gap: 0.4rem; }
+.cast li { display: flex; gap: 0.7rem; align-items: baseline; }
+.shape { flex: none; width: 12px; height: 12px; background: var(--c, var(--ink)); border: 1.5px solid var(--ink); display: inline-block; position: relative; top: 1px; }
+.shape.circle { border-radius: 50%; }
+.shape.diamond { transform: rotate(45deg) scale(0.85); }
+.shape.log { width: 7px; height: 7px; border: 0; background: var(--quiet); border-radius: 50%; margin: 0 2.5px; }
+.day { display: grid; gap: 0 2rem; }
+@media (min-width: 900px) {
+  .day { grid-template-columns: 11rem minmax(0, 40rem); }
+  .day h3 { position: sticky; top: 1rem; align-self: start; padding-top: 0.15rem; }
+}
+.day h3 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
+.day ol { list-style: none; margin: 0; padding: 0 0 0.5rem; }
+.ev { display: grid; grid-template-columns: 18px 1fr; gap: 0.8rem; position: relative; padding: 0.55rem 0; }
+.ev::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.ev:first-child::before { top: 1.1rem; }
+.ev:last-child::before { bottom: auto; height: 1.1rem; }
+.ev:only-child::before { display: none; }
+.ev .shape { margin-top: 0.4rem; justify-self: center; z-index: 1; }
+.ev-title { font-weight: 650; margin: 0; }
+.ev-who { font-size: 0.88rem; color: var(--quiet); margin: 0; }
+.ev-detail { margin: 0.2rem 0 0; font-size: 0.97rem; }
+.ev.log .ev-title { font-weight: 500; color: var(--quiet); font-size: 0.95rem; }
+.ev.pending .ev-title { font-weight: 600; }
+.ev .link { background: none; border: 0; padding: 0; color: var(--blue-text); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; font-size: 0.88rem; }
+
+footer { border-top: 1px solid var(--rule); padding: 1.5rem 0 3rem; font-size: 0.92rem; color: var(--quiet); }
+footer p { max-width: 40rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
+  .bar i { transition: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
 </head>
 <body>
-  <h1>Kinyarwanda keyboard training</h1>
-  <p id="runs" role="status">Loading training runs…</p>
-  <script>
-    const output = document.querySelector('#runs')
+<div class="wrap">
 
-    async function refreshRuns() {
-      try {
-        const response = await fetch('runs.json', {cache: 'no-store'})
-        if (!response.ok) throw new Error('Training data unavailable')
-        const {runs} = await response.json()
-        const label = runs.length === 1 ? 'training run' : 'training runs'
-        output.textContent = `${runs.length} ${label}`
-      } catch {
-        output.textContent = 'Training runs are temporarily unavailable.'
+<header>
+  <h1>Teaching a keyboard Kinyarwanda</h1>
+  <p class="lede">I'm teaching FUTO Keyboard, an open-source Android keyboard that runs entirely on the phone, to predict and autocorrect Kinyarwanda. This page follows the training as it happens and explains how it works.</p>
+  <div class="status" id="status" aria-live="polite"><p class="quiet">Loading the latest training data.</p></div>
+  <noscript><p>The live tracker needs JavaScript. The raw data is in <a href="runs.json">runs.json</a> and <a href="events.json">events.json</a>.</p></noscript>
+</header>
+
+<section class="tracker" aria-labelledby="chart-title">
+  <div class="chart-col">
+    <div class="chart-head">
+      <h2 id="chart-title">How the run is going</h2>
+    </div>
+    <p class="readout" id="loss-readout"></p>
+    <div class="plot" id="loss" tabindex="0" role="group" aria-label="Loss chart. Use the left and right arrow keys to inspect checkpoints."></div>
+    <div id="loss-note-wrap"></div>
+    <div class="panels" id="panels"></div>
+  </div>
+  <div class="runs">
+    <h2>Every run so far</h2>
+    <p class="quiet" style="font-size:0.95rem;margin:0">Tap a run to show it in the chart. Runs that were thrown out stay here with the reason.</p>
+    <ol id="runs"></ol>
+  </div>
+</section>
+
+<section class="explain" aria-labelledby="how">
+  <div class="prose">
+    <h2 id="how">How it works</h2>
+  </div>
+
+  <div class="ex">
+    <div class="a prose">
+      <h2>What is the keyboard guessing?</h2>
+      <p>When you type, three guesses sit in a strip above the keys:</p>
+    </div>
+    <figure>
+      <div class="phone" aria-label="A phone keyboard with three suggestions above the keys">
+        <div class="field">Muraho, amakuru<span class="caret"></span></div>
+        <div class="strip"><span>ni</span><span class="best">yawe</span><span>yanyu</span></div>
+        <div class="keys" aria-hidden="true"><span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span></div>
+      </div>
+      <figcaption>An illustration. The best guess sits in the middle.</figcaption>
+    </figure>
+    <div class="b prose">
+      <p>FUTO Keyboard makes those guesses with a small language model that runs on the phone, so what you type stays on the phone. It ships a model for English. There isn't one for Kinyarwanda, so I'm training one.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="a prose">
+      <h2>Why is Kinyarwanda hard?</h2>
+      <p>Millions of people speak it, but there isn't much clean Kinyarwanda text online to learn from. Its words are long and built from many parts, so one word can carry who, when and to whom.</p>
+      <p>The model also reads text as pieces called tokens, from a fixed vocabulary of 15,008 pieces that was built from English. Here is how that vocabulary really cuts up a few words:</p>
+    </div>
+    <figure>
+      <div class="words">
+        <div class="word"><b>tomorrow</b><span class="pieces"><span>tomorrow␣</span><em>2 tokens</em></span></div>
+        <div class="word"><b>thank you</b><span class="pieces"><span>thank␣</span><span>you␣</span><em>2</em></span></div>
+        <div class="word"><b>amakuru</b><span class="pieces"><span>am</span><span>aku</span><span>ru</span><span class="end">␣</span><em>4</em></span></div>
+        <div class="word"><b>murakoze</b><span class="pieces"><span>mur</span><span>a</span><span>ko</span><span>ze</span><span class="end">␣</span><em>5</em></span></div>
+        <div class="word"><b>mwaramutse</b><span class="pieces"><span>m</span><span>war</span><span>a</span><span>mut</span><span>se</span><span class="end">␣</span><em>6</em></span></div>
+      </div>
+      <figcaption>English words come out whole. Kinyarwanda comes out in scraps, so guessing mwaramutse (good morning) means getting six pieces right in a row. The ␣ marks the end of a word.</figcaption>
+    </figure>
+  </div>
+
+  <div class="ex">
+    <div class="a prose">
+      <h2>How does a model learn to guess?</h2>
+      <p>This one is a tiny GPT: 36 million numbers in 8 layers. It does one job. Given the text so far, it scores every token that could come next.</p>
+      <p>To train it, we show it real text, hide the next token and ask for a guess. We measure how surprised it was by the right answer, which is called the loss, and nudge its numbers so it's a little less surprised next time. Try it with a toy that only knows four places:</p>
+    </div>
+    <figure>
+      <div class="toy" id="toy">
+        <div class="ctx">Ejo nzaza kugusura i <u aria-label="blank"></u></div>
+        <div id="toy-rows"></div>
+        <div class="controls">
+          <button class="btn primary" id="toy-step" type="button">Train one step</button>
+          <button class="btn" id="toy-reset" type="button">Start over</button>
+        </div>
+        <p class="readout" id="toy-readout" aria-live="polite"></p>
+      </div>
+      <figcaption>The sentence means "Tomorrow I'll come and visit you in ___". The right answer here is <span class="green">Kigali</span>.</figcaption>
+    </figure>
+    <div class="b prose">
+      <p>That is the real arithmetic at a scale of four. The training run repeats it on batches of real sentences tens of thousands of times, and the <span class="blue">blue line</span> at the top of this page is the same loss, averaged.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="a prose">
+      <h2>Why start from English?</h2>
+      <p>A model that starts from random numbers needs far more text than clean Kinyarwanda can offer. So this one starts from FUTO's finished English keyboard model, which already knows a lot about how typed text behaves.</p>
+      <p>About 8% of the training text stays English so it doesn't forget. It also keeps the English vocabulary, scraps and all, because the keyboard's native code is built around that exact vocabulary.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="a prose">
+      <h2>How does it learn typos?</h2>
+      <p>Autocorrect needs examples of mistakes, and nobody publishes their typos. So we make them, by damaging real words the way thumbs do:</p>
+    </div>
+    <figure>
+      <dl class="damage">
+        <dt>mur<mark>s</mark>koze</dt><dd>hit the key next to <code>a</code></dd>
+        <dt>murkoze</dt><dd>dropped a letter</dd>
+        <dt>mu<mark>ar</mark>koze</dt><dd>swapped two letters</dd>
+      </dl>
+      <div class="seq" aria-label="Training example: context, then tapped letters between markers, then the intended word">
+        <span class="c">Ni byiza cyane,</span>
+        <span class="m">&lt;typed&gt;</span>
+        <span class="t">murskoze</span>
+        <span class="m">&lt;/typed&gt;</span>
+        <span class="to">writes</span>
+        <span class="r">murakoze</span>
+      </div>
+      <figcaption>The model sees the sentence so far, then the <span class="tapped">tapped letters</span> between two marker tokens, and learns to write the <span class="green">word that was meant</span>. Marker names simplified.</figcaption>
+    </figure>
+  </div>
+
+  <div class="ex">
+    <div class="a prose">
+      <h2>The first version lost to a dictionary</h2>
+      <p>Before any model, the keyboard got a plain Kinyarwanda dictionary with common word pairs, built from Wikipedia. That is what's on the keyboard today.</p>
+      <p>Version 1 of the model trained on 3.1 million words from Kinyarwanda Wikipedia and a parallel corpus. It lost: the dictionary's word pairs made better suggestions. And some test phrases had also appeared in its training text, so even its own score was too kind.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="a prose">
+      <h2>Making the test honest</h2>
+      <p>Version 2 trains on 63.2 million words in 3.17 million sentences from two public web collections, MADLAD-400 and FineWeb-2.</p>
+      <p>The text is split by whole web page, so each page goes entirely to <span class="blue">training</span> or entirely to <span class="green">testing</span>. Then any test sentence that shares many 8-word runs with training text is removed:</p>
+    </div>
+    <figure>
+      <div class="pages" aria-hidden="true" id="pages"></div>
+      <div class="match" aria-hidden="true">
+        <div class="line trainl" id="l-train"></div>
+        <div class="line testl" id="l-test"></div>
+      </div>
+      <figcaption>Splitting by page stops a copied paragraph from landing on both sides. The struck-out test sentence repeats eight words of a training sentence, so it goes.</figcaption>
+    </figure>
+  </div>
+
+  <div class="ex">
+    <div class="a prose">
+      <h2>Getting it onto a phone</h2>
+      <p>On the phone the model is stored at 8 bits per number, a file of about 38 MB. Its guesses are merged with the dictionary's, and the keyboard gives the pair 350 milliseconds to answer.</p>
+      <p>The scores in the chart are a guide, not the verdict. The final test is the real keyboard in an Android emulator, typing the same text twice: once with the dictionary alone and once with the dictionary plus the model.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="a prose">
+      <h2>What's next</h2>
+      <p>A style fine-tune: a short extra round of training on about 1,500 of my own messages, run on a home GPU, to see if the keyboard can pick up how I actually write. The messages stay private. Those runs will show up in the chart and run list as they start.</p>
+    </div>
+  </div>
+</section>
+
+<section class="people" aria-labelledby="who">
+  <div class="prose">
+    <h2 id="who">Who did what</h2>
+    <p>Three of us worked on this. I set the direction and made the calls. Claude Opus planned the work, reviewed it, accepted or rejected results and handled the infrastructure. A GPT model we call Sol built the data pipelines, ran the training and wrote the evaluations.</p>
+  </div>
+  <ul class="cast" id="cast"></ul>
+  <div id="timeline"></div>
+</section>
+
+<footer>
+  <p>The tracker reads <a href="runs.json">runs.json</a> and <a href="events.json">events.json</a>, which update every five minutes. Built on <a href="https://keyboard.futo.org/">FUTO Keyboard</a>. Datasets: <a href="https://huggingface.co/datasets/allenai/MADLAD-400">MADLAD-400</a> and <a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-2">FineWeb-2</a>.</p>
+  <p id="fresh"></p>
+</footer>
+
+</div>
+<script>
+'use strict'
+const $ = s => document.querySelector(s)
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]))
+const fmt = n => Number(n).toLocaleString('en-US')
+const pct = r => (r * 100).toFixed(1) + '%'
+const LIVE = new Set(['running', 'inactive'])
+const DISCARDED = new Set(['rejected', 'false_start'])
+const STATUS = {
+  running: 'Training', inactive: 'No new steps', stopped_on_plateau: 'Stopped, no longer improving',
+  completed: 'Finished', rejected: 'Rejected', false_start: 'False start'
+}
+const SUITE = {
+  'general-next-word': ['Next word', 'Given a sentence so far, is the next word its first guess, or in its top three?'],
+  'general-completion': ['Finishing a word', 'Given the start of a word, does it guess the whole word?'],
+  'flores-next-word': ['Next word, FLORES test set', 'Next-word guesses on a public translation benchmark.'],
+  'v1-held-out-next-word': ['Next word, version 1 test set', 'This test set later turned out to overlap with training.'],
+  'style-validation-next-word': ['Next word in my messages', 'Measured on messages held back from the fine-tune.'],
+  'style-validation-completion': ['Finishing a word in my messages', 'Measured on messages held back from the fine-tune.'],
+  'style-test-next-word': ['Next word in my messages, final test', 'A second held-back set, checked once at the end.'],
+  'style-test-completion': ['Finishing a word in my messages, final test', 'A second held-back set, checked once at the end.']
+}
+const COLORS = {blue: 'var(--blue)', yellow: 'var(--yellow)', green: 'var(--green)'}
+const KIND = {decision: 'decided', work: 'did the work', shipped: 'shipped', rejected: 'rejected', false_start: 'false start', pending: 'still to do'}
+
+const state = {runs: [], events: null, latest: null, selected: null, cursor: null, fetched: null, failed: false, width: 0}
+
+const lower = s => String(s || '').replace(/^([A-Z])(?=[a-z])/, c => c.toLowerCase())
+const human = s => s ? s.replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase()) : ''
+const when = iso => new Date(iso).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})
+function ago(iso) {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000)
+  if (m < 1) return 'just now'
+  if (m < 60) return `${m} minute${m === 1 ? '' : 's'} ago`
+  const h = Math.round(m / 60)
+  if (h < 36) return `${h} hour${h === 1 ? '' : 's'} ago`
+  return `on ${when(iso)}`
+}
+function hours(a, b) {
+  const h = (new Date(b) - new Date(a)) / 3.6e6
+  return h < 1 ? `${Math.round(h * 60)} minutes` : `${h.toFixed(h < 10 ? 1 : 0)} hours`
+}
+function niceStep(range, n) {
+  const raw = range / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p
+}
+const kfmt = s => s >= 1000 ? (s % 1000 ? (s / 1000).toFixed(1) : s / 1000) + 'k' : String(s)
+const stale = run => run.status === 'running' && run.lastStepAt && Date.now() - new Date(run.lastStepAt) > 40 * 60000
+const hasMetrics = run => (run.trainingLoss || []).length > 0 || (run.checkpoints || []).length > 0
+
+function suites(run) {
+  const map = new Map()
+  for (const c of run.checkpoints || []) {
+    const seen = new Set()
+    for (const a of c.accuracy || []) {
+      if (seen.has(a.suite) || !a.prompts) continue
+      seen.add(a.suite)
+      if (!map.has(a.suite)) map.set(a.suite, [])
+      map.get(a.suite).push({step: c.step, t1: a.top1 / a.prompts, t3: a.top3 / a.prompts, n: a.prompts})
+    }
+  }
+  return map
+}
+
+function lastStepOf(run) {
+  const tl = run.trainingLoss || [], cps = run.checkpoints || []
+  return Math.max(run.step || 0, tl.length ? tl[tl.length - 1][0] : 0, ...cps.map(c => c.step), 1)
+}
+
+/* Header status */
+function renderStatus() {
+  const ev = state.events, cur = ev && ev.current
+  const cand = state.runs.find(r => cur && r.id === cur.candidateRunId) || state.runs.filter(hasMetrics).at(-1)
+  const parts = []
+  if (cand) {
+    const t = esc(cand.title)
+    if (cand.status === 'running' && !stale(cand)) {
+      const of = cand.stepLimit ? ` of ${fmt(cand.stepLimit)}` : ''
+      parts.push(`<p><b>Training now.</b> ${t} is at step <b>${fmt(cand.step)}</b>${of}. The last step was logged ${ago(cand.lastStepAt)}.<span class="caret" aria-hidden="true"></span></p>`)
+    } else if (LIVE.has(cand.status)) {
+      parts.push(`<p>${t} reached step <b>${fmt(cand.step)}</b> and has logged nothing new since ${when(cand.lastStepAt)}. It may have reached its time limit or been paused.</p>`)
+    } else {
+      parts.push(`<p>${t}: ${esc(lower(STATUS[cand.status] || human(cand.status)))} at step <b>${fmt(cand.step || 0)}</b>. ${esc(cand.reason || '')}</p>`)
+    }
+  }
+  if (cur && cur.shipped) parts.push(`<p>On the keyboard today: ${esc(cur.shipped.title)}.</p>`)
+  if (cur && cur.next) parts.push(`<p>Next: ${esc(lower(cur.next))}</p>`)
+  if (state.failed) parts.push(`<p class="quiet">Couldn't reach the latest data. Showing what loaded ${state.fetched ? ago(state.fetched) : 'earlier'}.</p>`)
+  $('#status').innerHTML = parts.join('') || '<p class="quiet">Training data is unavailable right now.</p>'
+}
+
+/* Run list */
+function spark(run) {
+  const tl = run.trainingLoss || []
+  if (tl.length < 2) return ''
+  const xs = lastStepOf(run), from = Math.floor(tl.length * 0.04)
+  const pts = tl.slice(from), lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]))
+  const d = pts.map(p => `${(p[0] / xs * 74 + 1).toFixed(1)},${(2 + (hi - p[1]) / (hi - lo || 1) * 24).toFixed(1)}`).join(' ')
+  return `<svg class="spark" viewBox="0 0 76 28" aria-hidden="true"><polyline points="${d}"/></svg>`
+}
+function renderRuns() {
+  const cand = state.events && state.events.current && state.events.current.candidateRunId
+  $('#runs').innerHTML = state.runs.slice().reverse().map(run => {
+    const live = run.status === 'running' && !stale(run)
+    const label = live ? 'Training now' : stale(run) ? 'No new steps lately' : (STATUS[run.status] || human(run.status))
+    const end = run.endedAt || run.lastStepAt
+    let meta = ''
+    if (run.step) {
+      meta = `${fmt(run.step)} steps`
+      if (run.startedAt && end) meta += ` in ${hours(run.startedAt, end)}${live ? ' so far' : ''}`
+      if (run.device) meta += ` on ${run.device}`
+      meta += '.'
+    }
+    if (run.startedAt) meta = `Started ${when(run.startedAt)}. ` + meta
+    const tags = [run.id === cand ? 'current candidate' : '', run.id === state.selected ? 'in the chart' : ''].filter(Boolean)
+    const body = `
+      <span class="run-title">${esc(run.title)}</span>
+      ${spark(run)}
+      <span class="run-state"><span class="${live ? 'state-live' : ''}">${esc(label)}</span>${tags.length ? `<span class="showing">, ${tags.join(', ')}</span>` : ''}</span>
+      ${run.reason ? `<span class="run-reason">${esc(run.reason)}</span>` : ''}
+      ${meta ? `<span class="run-meta">${esc(meta)}</span>` : ''}`
+    const cls = 'run' + (DISCARDED.has(run.status) ? ' discarded' : '')
+    return hasMetrics(run)
+      ? `<li class="${cls}"><button type="button" data-run="${esc(run.id)}" aria-pressed="${run.id === state.selected}">${body}</button></li>`
+      : `<li class="${cls}"><div class="static">${body}</div></li>`
+  }).join('')
+}
+
+/* Charts */
+const charts = {}
+function frame(w, h, m) { return {w, h, m, iw: w - m.l - m.r, ih: h - m.t - m.b} }
+
+function renderCharts() {
+  const run = state.runs.find(r => r.id === state.selected)
+  const box = $('#loss'), panels = $('#panels')
+  if (!run) { box.innerHTML = '<p class="empty">No training metrics yet.</p>'; panels.innerHTML = ''; $('#loss-note-wrap').innerHTML = ''; return }
+  const W = Math.max(280, Math.round(box.clientWidth)), phone = W < 560
+  state.width = W
+  const tl = run.trainingLoss || [], cps = run.checkpoints || []
+  const held = cps.filter(c => c.loss != null)
+  const last = lastStepOf(run)
+  const planned = LIVE.has(run.status) && run.stepLimit > last
+  const xmax = planned ? run.stepLimit : last
+  const f = frame(W, phone ? 240 : 330, {t: 30, r: phone ? 8 : 14, b: 24, l: phone ? 30 : 38})
+  const X = s => f.m.l + s / xmax * f.iw
+  const cut = xmax * 0.03
+  const vals = tl.filter(p => p[0] >= cut).map(p => p[1]).concat(held.map(c => c.loss))
+  const snaps = (cps.length ? cps.map(c => c.step) : tl.map(p => p[0])).filter((s, i, a) => a.indexOf(s) === i).sort((a, b) => a - b)
+  const out = []
+  if (vals.length) {
+    let lo = Math.min(...vals), hi = Math.max(...vals)
+    const ys = niceStep((hi - lo) || 1, phone ? 3 : 5)
+    lo = Math.floor(lo / ys) * ys; hi = Math.ceil(hi / ys) * ys
+    if (hi === lo) hi = lo + ys
+    const Y = v => f.m.t + (hi - v) / (hi - lo) * f.ih
+    const yt = []
+    for (let v = lo; v <= hi + 1e-9; v += ys) yt.push(+v.toFixed(3))
+    out.push(`<defs><clipPath id="clip"><rect x="${f.m.l}" y="${f.m.t - 2}" width="${f.iw + 2}" height="${f.ih + 4}"/></clipPath>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>`)
+    yt.forEach((v, i) => {
+      out.push(`<line class="grid" x1="${f.m.l}" x2="${f.w - f.m.r}" y1="${Y(v)}" y2="${Y(v)}"/>`)
+      if (!phone || i === 0 || i === yt.length - 1) out.push(`<text x="${f.m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`)
+    })
+    const xb = f.h - f.m.b
+    out.push(`<line class="axis" x1="${f.m.l}" x2="${f.w - f.m.r}" y1="${xb}" y2="${xb}"/>`)
+    if (phone) {
+      out.push(`<text x="${f.m.l}" y="${xb + 17}">step 0</text><text x="${f.w - f.m.r}" y="${xb + 17}" text-anchor="end">${kfmt(xmax)}</text>`)
+    } else {
+      const xs = niceStep(xmax, 6)
+      for (let s = 0; s <= xmax + 1e-9; s += xs) out.push(`<text x="${X(s)}" y="${xb + 17}" text-anchor="${s === 0 ? 'start' : 'middle'}">${s === 0 ? 'step 0' : kfmt(s)}</text>`)
+    }
+    if (planned) {
+      out.push(`<rect x="${X(last)}" y="${f.m.t}" width="${X(run.stepLimit) - X(last)}" height="${f.ih}" fill="url(#hatch)"/>`)
+      out.push(`<text x="${X(run.stepLimit) - 5}" y="${xb - 8}" text-anchor="end">${phone ? 'planned' : 'planned, to step ' + fmt(run.stepLimit)}</text>`)
+    }
+    // Phase markers: merge a plateau with the resume that follows it.
+    const startRate = (run.phases || []).find(p => p.kind === 'start' && p.learningRate)
+    const marks = []
+    for (const p of run.phases || []) {
+      if (p.kind === 'start') continue
+      const near = marks.find(m => Math.abs(m.step - p.step) < 50)
+      near ? near.kinds.push(p) : marks.push({step: p.step, kinds: [p]})
+    }
+    for (const m of marks) {
+      const x = X(m.step), resume = m.kinds.find(p => p.kind === 'resume' && p.learningRate)
+      const plateau = m.kinds.some(p => p.kind === 'plateau')
+      let label = plateau ? 'stalled' : 'resumed'
+      if (!phone) {
+        label = plateau ? 'Stopped improving' : 'Resumed'
+        if (resume) {
+          const ratio = startRate ? startRate.learningRate / resume.learningRate : 0
+          label += Math.abs(ratio - Math.round(ratio)) < 0.05 && ratio >= 2
+            ? `, resumed with steps ${Math.round(ratio)}x smaller`
+            : `, resumed at learning rate ${resume.learningRate}`
+        }
+      } else if (resume) label += ', slowed'
+      const right = x > f.m.l + f.iw * 0.55
+      out.push(`<line class="phase" x1="${x}" x2="${x}" y1="${f.m.t - 4}" y2="${xb}"/>`)
+      out.push(`<text class="lbl-ink" x="${x + (right ? -5 : 5)}" y="${f.m.t - 10}" text-anchor="${right ? 'end' : 'start'}">${esc(label)}</text>`)
+    }
+    if (tl.length) {
+      out.push(`<polyline class="train" clip-path="url(#clip)" points="${tl.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>`)
+      if (tl[0][1] > hi) {
+        out.push(`<text x="${f.m.l}" y="${f.m.t - 10}">training starts off the chart at ${tl[0][1].toFixed(2)}</text>`)
       }
     }
+    if (held.length) {
+      out.push(`<polyline class="held" points="${held.map(c => `${X(c.step).toFixed(1)},${Y(c.loss).toFixed(1)}`).join(' ')}"/>`)
+      held.forEach(c => out.push(`<circle class="dot" cx="${X(c.step)}" cy="${Y(c.loss)}" r="${phone ? 2.2 : 2.8}"/>`))
+      const b = held.find(c => c.step === run.bestStep)
+      if (b) out.push(`<circle class="best" cx="${X(b.step)}" cy="${Y(b.loss)}" r="7"/><text class="lbl-ink" x="${X(b.step)}" y="${Y(b.loss) - 12}" text-anchor="middle">best</text>`)
+    }
+    // Direct labels at the line ends.
+    const labels = []
+    if (tl.length) { const p = tl[tl.length - 1]; labels.push({x: X(p[0]), y: Y(p[1]), t: 'training', c: 'lbl-blue'}) }
+    if (held.length) { const c = held[held.length - 1]; labels.push({x: X(c.step), y: Y(c.loss), t: 'held-out', c: 'lbl-green'}) }
+    labels.sort((a, b) => a.y - b.y)
+    if (labels.length === 2 && labels[1].y - labels[0].y < 16) { labels[0].y -= 8; labels[1].y += 8 }
+    for (const l of labels) {
+      const room = f.w - f.m.r - l.x > 70
+      out.push(`<text class="${l.c}" x="${room ? l.x + 8 : l.x - 8}" y="${room ? l.y + 4 : l.y + 18}" text-anchor="${room ? 'start' : 'end'}">${l.t}</text>`)
+    }
+    charts.loss = {X, Y, tl, held, f}
+  } else {
+    charts.loss = null
+  }
+  box.innerHTML = vals.length
+    ? `<svg viewBox="0 0 ${f.w} ${f.h}" width="${f.w}" height="${f.h}" role="img" aria-label="${esc(lossSummary(run, held))}">${out.join('')}<g id="loss-cursor"></g><rect x="${f.m.l}" y="0" width="${f.iw}" height="${f.h}" fill="transparent" data-hit="1"/></svg>`
+    : '<p class="empty">This run recorded accuracy only, shown below.</p>'
+  $('#loss-note-wrap').innerHTML = lossNote(run, held)
 
-    refreshRuns()
-    setInterval(refreshRuns, 60_000)
-  </script>
+  // Accuracy panels share the loss chart's x-axis.
+  const groups = suites(run)
+  charts.panels = []
+  panels.innerHTML = [...groups.keys()].map((k, i) => `<div class="panel"><h3>${esc((SUITE[k] || [human(k)])[0])}</h3><p class="quiet" style="font-size:0.88rem;margin:0.1rem 0 0">${esc((SUITE[k] || [, ''])[1])}</p><p class="readout" id="acc-r${i}"></p><div class="plot" id="acc-${i}"></div></div>`).join('')
+  ;[...groups.entries()].forEach(([k, pts], i) => {
+    const el = $(`#acc-${i}`), w = Math.max(260, Math.round(el.clientWidth)), ph = w < 420
+    const g = frame(w, ph ? 140 : 160, {t: 10, r: 8, b: 22, l: 36})
+    const PX = s => g.m.l + s / xmax * g.iw
+    const top = Math.max(0.1, Math.ceil(Math.max(...pts.map(p => p.t3)) * 10) / 10)
+    const PY = v => g.m.t + (top - v) / top * g.ih
+    const o = []
+    const ticks = ph ? [0, top] : [0, top / 2, top]
+    ticks.forEach(v => { o.push(`<line class="grid" x1="${g.m.l}" x2="${g.w - g.m.r}" y1="${PY(v)}" y2="${PY(v)}"/><text x="${g.m.l - 6}" y="${PY(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`) })
+    o.push(`<line class="axis" x1="${g.m.l}" x2="${g.w - g.m.r}" y1="${g.h - g.m.b}" y2="${g.h - g.m.b}"/>`)
+    o.push(`<text x="${g.m.l}" y="${g.h - 6}">step 0</text><text x="${g.w - g.m.r}" y="${g.h - 6}" text-anchor="end">${kfmt(xmax)}</text>`)
+    for (const [key, cls, dot] of [['t3', 't3', 'dot3'], ['t1', 'held', 'dot']]) {
+      o.push(`<polyline class="${cls}" points="${pts.map(p => `${PX(p.step).toFixed(1)},${PY(p[key]).toFixed(1)}`).join(' ')}"/>`)
+      if (pts.length < 12) pts.forEach(p => o.push(`<circle class="${dot}" cx="${PX(p.step)}" cy="${PY(p[key])}" r="2.6"/>`))
+    }
+    const lp = pts[pts.length - 1], room = g.w - g.m.r - PX(lp.step) > 84
+    let y1 = PY(lp.t1), y3 = PY(lp.t3)
+    if (y1 - y3 < 15) { y3 -= (15 - (y1 - y3)) / 2; y1 = y3 + 15 }
+    const lx = room ? PX(lp.step) + 8 : PX(lp.step) - 8, anchor = room ? 'start' : 'end'
+    o.push(`<text class="lbl-green" x="${lx}" y="${(room ? y3 + 4 : y3 - 6).toFixed(1)}" text-anchor="${anchor}" style="opacity:.85">top three</text>`)
+    o.push(`<text class="lbl-green" x="${lx}" y="${(room ? y1 + 4 : y1 + 16).toFixed(1)}" text-anchor="${anchor}">first guess</text>`)
+    el.innerHTML = `<svg viewBox="0 0 ${g.w} ${g.h}" width="${g.w}" height="${g.h}" role="img" aria-label="${esc((SUITE[k] || [human(k)])[0])}: latest ${pct(lp.t1)} first guess, ${pct(lp.t3)} in top three">${o.join('')}<g class="acc-cursor"></g><rect x="${g.m.l}" y="0" width="${g.iw}" height="${g.h}" fill="transparent" data-hit="1"/></svg>`
+    charts.panels.push({el, X: PX, Y: PY, pts, g, i})
+  })
+  charts.snaps = snaps
+  charts.xmax = xmax
+  if (state.cursor == null || !snaps.includes(state.cursor)) state.cursor = run.bestStep && snaps.includes(run.bestStep) ? run.bestStep : snaps[snaps.length - 1]
+  drawCursor(run)
+}
+
+function lossSummary(run, held) {
+  const tl = run.trainingLoss || []
+  const a = tl.length ? `Training loss fell from ${tl[0][1].toFixed(2)} to ${tl[tl.length - 1][1].toFixed(2)}.` : ''
+  const b = held.length ? ` Held-out loss is ${held[held.length - 1].loss.toFixed(2)} at step ${fmt(held[held.length - 1].step)}.` : ''
+  return `${run.title}. ${a}${b}`
+}
+
+function lossNote(run, held) {
+  const out = []
+  const cps = run.checkpoints || []
+  if (held.length > 1) {
+    const gaps = held.slice(1).map((c, i) => c.step - held[i].step).sort((a, b) => a - b)
+    const every = gaps[Math.floor(gaps.length / 2)]
+    out.push(`<span class="blue">Blue</span> is the loss on text the model trains on. <span class="green">Green</span> is the same measure on text it never sees, checked every ${fmt(every)} steps. Lower is better, and green is the one that counts.`)
+  } else if ((run.trainingLoss || []).length) {
+    out.push(`The <span class="blue">blue line</span> is the loss on the text the model trains on. Lower is better. This run didn't record a held-out loss, only the accuracy below.`)
+  }
+  if (run.bestStep && held.some(c => c.step === run.bestStep)) out.push(`The ring marks the checkpoint picked as the best so far.`)
+  if (run.status === 'running' && !stale(run) && run.stepLimit && run.stepsPerSecond && run.step < run.stepLimit) {
+    const h = (run.stepLimit - run.step) / run.stepsPerSecond / 3600
+    out.push(`\nAt ${run.stepsPerSecond} steps a second, step ${fmt(run.stepLimit)} is about ${Math.round(h)} hours away. The run stops sooner if it reaches its ${run.timeLimitHours ? run.timeLimitHours + '-hour ' : ''}time limit or the green line stops improving.`)
+  }
+  if (DISCARDED.has(run.status)) out.unshift(`<b>This run was discarded.</b> ${esc(run.reason || '')} Its test sets differed or overlapped with training, so don't compare its scores with other runs.\n`)
+  return out.join(' ').split('\n').map(t => `<p class="chart-note">${t.trim()}</p>`).join('')
+}
+
+function drawCursor(run) {
+  const s = state.cursor
+  if (s == null) return
+  const cp = (run.checkpoints || []).find(c => c.step === s)
+  const L = charts.loss, parts = [`<b>Step ${fmt(s)}</b>${s === run.bestStep ? ' (best so far)' : ''}`]
+  if (L) {
+    const x = L.X(s), g = $('#loss-cursor'), dots = []
+    let near = null
+    for (const p of L.tl) if (!near || Math.abs(p[0] - s) < Math.abs(near[0] - s)) near = p
+    if (near) { parts.push(`training <b>${near[1].toFixed(2)}</b>`); dots.push(`<circle cx="${L.X(near[0])}" cy="${L.Y(near[1])}" r="4" fill="var(--blue)" stroke="var(--paper)" stroke-width="1.5"/>`) }
+    if (cp && cp.loss != null) { parts.push(`held-out <b>${cp.loss.toFixed(2)}</b>`); dots.push(`<circle cx="${x}" cy="${L.Y(cp.loss)}" r="4.5" fill="var(--green)" stroke="var(--paper)" stroke-width="1.5"/>`) }
+    if (g) g.innerHTML = `<line class="cursor" x1="${x}" x2="${x}" y1="${L.f.m.t}" y2="${L.f.h - L.f.m.b}"/>${dots.join('')}`
+  }
+  $('#loss-readout').innerHTML = parts.join(', ')
+  for (const P of charts.panels || []) {
+    const p = P.pts.find(q => q.step === s), g = P.el.querySelector('.acc-cursor'), r = $(`#acc-r${P.i}`)
+    if (!p) { if (g) g.innerHTML = ''; if (r) r.innerHTML = `Not measured at step ${fmt(s)}.`; continue }
+    const x = P.X(s)
+    g.innerHTML = `<line class="cursor" x1="${x}" x2="${x}" y1="${P.g.m.t}" y2="${P.g.h - P.g.m.b}"/><circle cx="${x}" cy="${P.Y(p.t3)}" r="4" fill="var(--green-soft)" stroke="var(--paper)" stroke-width="1.5"/><circle cx="${x}" cy="${P.Y(p.t1)}" r="4" fill="var(--green)" stroke="var(--paper)" stroke-width="1.5"/>`
+    r.innerHTML = `First guess right <b>${pct(p.t1)}</b>, in top three <b>${pct(p.t3)}</b> of ${fmt(p.n)} prompts`
+  }
+}
+
+function snapTo(clientX, svg, X) {
+  const rect = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal
+  const x = (clientX - rect.left) * vb.width / rect.width
+  let best = null
+  for (const s of charts.snaps || []) if (best == null || Math.abs(X(s) - x) < Math.abs(X(best) - x)) best = s
+  return best
+}
+function onPoint(e) {
+  const svg = e.target.closest('svg')
+  if (!svg || !e.target.dataset.hit) return
+  const run = state.runs.find(r => r.id === state.selected)
+  const host = svg.parentElement
+  const X = host.id === 'loss' ? charts.loss && charts.loss.X : (charts.panels.find(p => p.el === host) || {}).X
+  if (!run || !X) return
+  const s = snapTo(e.clientX, svg, X)
+  if (s != null && s !== state.cursor) { state.cursor = s; drawCursor(run) }
+}
+document.addEventListener('pointerdown', onPoint)
+document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) onPoint(e) })
+$('#loss').addEventListener('keydown', e => {
+  const snaps = charts.snaps || [], i = snaps.indexOf(state.cursor)
+  const run = state.runs.find(r => r.id === state.selected)
+  let j = null
+  if (e.key === 'ArrowLeft') j = Math.max(0, i - 1)
+  else if (e.key === 'ArrowRight') j = Math.min(snaps.length - 1, i + 1)
+  else if (e.key === 'Home') j = 0
+  else if (e.key === 'End') j = snaps.length - 1
+  if (j == null || !run) return
+  e.preventDefault()
+  state.cursor = snaps[j]
+  drawCursor(run)
+})
+
+function select(id, scroll) {
+  if (id === state.selected) { if (scroll) $('#chart-title').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); return }
+  state.selected = id
+  state.cursor = null
+  renderRuns()
+  renderCharts()
+  if (scroll) $('#chart-title').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})
+}
+$('#runs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-run]')
+  if (b) select(b.dataset.run, innerWidth < 1100)
+})
+
+/* Timeline */
+function renderTimeline() {
+  const ev = state.events
+  if (!ev) return
+  const actors = ev.actors || {}
+  const shape = a => `<span class="shape ${esc(a && a.shape)}" style="--c:${COLORS[a && a.color] || 'var(--ink)'}" aria-hidden="true"></span>`
+  $('#cast').innerHTML = Object.values(actors).map(a => `<li>${shape(a)}<span><b>${esc(a.name)}</b>: ${esc((a.role || '').toLowerCase())}</span></li>`).join('')
+  const titleOf = id => (state.runs.find(r => r.id === id) || {}).title
+  const items = (ev.events || []).map(e => ({...e, day: e.date ? e.date.slice(0, 10) : null}))
+  // Run starts and finishes come from the training logs. Day groups follow
+  // the timezone the narrative dates were written in.
+  const tz = (ev.events || []).map(e => /([+-])(\d\d):(\d\d)$/.exec(e.date || '')).find(Boolean)
+  const offset = tz ? (tz[1] === '-' ? -1 : 1) * (+tz[2] * 60 + +tz[3]) * 60000 : 0
+  for (const r of state.runs) {
+    if (!r.startedAt) continue
+    const add = (iso, title) => {
+      const d = new Date(iso)
+      const item = {id: `log-${r.id}-${title}`, log: true, title, runId: r.id, day: new Date(d.getTime() + offset).toISOString().slice(0, 10)}
+      const at = items.findIndex(x => x.day === item.day && x.date && x.date.length > 10 && new Date(x.date) > d)
+      const lastOfDay = items.map(x => x.day).lastIndexOf(item.day)
+      const after = items.findIndex(x => x.day && x.day > item.day)
+      const pos = at >= 0 ? at : lastOfDay >= 0 ? lastOfDay + 1 : after >= 0 ? after : items.findIndex(x => !x.day)
+      items.splice(pos < 0 ? items.length : pos, 0, item)
+    }
+    add(r.startedAt, `${r.title} started on ${r.device || 'its machine'}`)
+    if (r.endedAt && !LIVE.has(r.status)) add(r.endedAt, `${r.title} ended at step ${fmt(r.step || 0)}`)
+  }
+  const days = []
+  for (const it of items) {
+    const key = it.day || 'next'
+    let d = days.find(x => x.key === key)
+    if (!d) days.push(d = {key, items: []})
+    d.items.push(it)
+  }
+  days.sort((a, b) => a.key === 'next' ? 1 : b.key === 'next' ? -1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+  const dayName = k => k === 'next' ? 'Still to do' : new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC'})
+  $('#timeline').innerHTML = days.map(d => `<div class="day"><h3>${esc(dayName(d.key))}</h3><ol>${d.items.map(it => {
+    if (it.log) return `<li class="ev log"><span class="shape log" aria-hidden="true"></span><div><p class="ev-title">${esc(it.title)}, from the training log</p></div></li>`
+    const a = actors[it.actor] || {name: human(it.actor)}
+    const run = it.runId && titleOf(it.runId)
+    const linkable = run && hasMetrics(state.runs.find(r => r.id === it.runId))
+    return `<li class="ev ${esc(it.kind)}">${shape(a)}<div><p class="ev-title">${esc(it.title)}</p><p class="ev-who">${esc(a.name)}, ${esc(KIND[it.kind] || human(it.kind).toLowerCase())}</p><p class="ev-detail">${esc(it.detail)}</p>${linkable ? `<button class="link" type="button" data-run="${esc(it.runId)}">Show ${esc(run)} in the chart</button>` : ''}</div></li>`
+  }).join('')}</ol></div>`).join('')
+}
+$('#timeline').addEventListener('click', e => {
+  const b = e.target.closest('button[data-run]')
+  if (b) select(b.dataset.run, true)
+})
+
+/* Data */
+async function getJSON(url) {
+  const r = await fetch(url, {cache: 'no-store'})
+  if (!r.ok) throw new Error(url + ' ' + r.status)
+  return r.json()
+}
+async function refresh() {
+  const [runs, events] = await Promise.allSettled([getJSON('runs.json'), getJSON('events.json')])
+  state.failed = runs.status === 'rejected' || events.status === 'rejected'
+  if (runs.status === 'fulfilled') { state.runs = runs.value.runs || []; state.latest = runs.value.latestTrainingAt }
+  if (events.status === 'fulfilled') state.events = events.value
+  if (!state.failed) state.fetched = new Date().toISOString()
+  if (!state.selected || !state.runs.some(r => r.id === state.selected && hasMetrics(r))) {
+    const cand = state.events && state.events.current && state.events.current.candidateRunId
+    const pick = state.runs.find(r => r.id === cand && hasMetrics(r)) || state.runs.filter(hasMetrics).at(-1)
+    state.selected = pick ? pick.id : null
+  }
+  renderStatus()
+  renderRuns()
+  renderCharts()
+  renderTimeline()
+  $('#fresh').textContent = state.latest ? `Last training activity: ${when(state.latest)}, your time.` : ''
+}
+refresh()
+setInterval(() => { if (!document.hidden) refresh() }, 90000)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
+let rz
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs($('#loss').clientWidth - state.width) > 4) renderCharts() }, 150) })
+
+/* Toy: four places, real softmax and cross-entropy */
+const toy = {names: ['Kigali', 'Huye', 'Musanze', 'Rubavu'], start: [0.2, 1.1, 0.6, 0.1], target: 0, lr: 1.2}
+let logits = toy.start.slice(), steps = 0
+function softmax(z) { const m = Math.max(...z), e = z.map(v => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s) }
+function drawToy() {
+  const p = softmax(logits)
+  $('#toy-rows').innerHTML = toy.names.map((n, i) => `<div class="row${i === toy.target ? ' target' : ''}"><span>${n}</span><span class="bar"><i style="width:${(p[i] * 100).toFixed(1)}%"></i></span><span>${Math.round(p[i] * 100)}%</span></div>`).join('')
+  const loss = -Math.log(p[toy.target])
+  $('#toy-readout').innerHTML = `Step ${steps}. Loss <b>${loss.toFixed(2)}</b>${steps === 0 ? ': it thinks Huye is more likely.' : loss < 0.1 ? ': barely surprised now.' : '.'}`
+}
+$('#toy-step').addEventListener('click', () => {
+  const p = softmax(logits)
+  logits = logits.map((z, i) => z + toy.lr * ((i === toy.target ? 1 : 0) - p[i]))
+  steps++
+  drawToy()
+})
+$('#toy-reset').addEventListener('click', () => { logits = toy.start.slice(); steps = 0; drawToy() })
+drawToy()
+
+/* Split figure: pages, and one test sentence that repeats eight training words */
+$('#pages').innerHTML = Array.from({length: 16}, (_, i) => `<span class="pg${[2, 9, 13].includes(i) ? ' test' : ''}"><i></i><i style="width:80%"></i><i style="width:90%"></i><i style="width:60%"></i></span>`).join('')
+const widths = [22, 30, 16, 26, 34, 20, 28, 18, 24, 30, 14, 26]
+const line = (from, label) => `<small>${label}</small><span class="blocks">` + widths.map((w, i) => `<i class="${i >= from && i < from + 8 ? 'm8' : ''}" style="flex:${w}"></i>`).join('') + '</span>'
+$('#l-train').innerHTML = line(2, 'A training sentence')
+$('#l-test').innerHTML = line(3, 'A test sentence with the same eight words, removed')
+</script>
 </body>
 </html>
