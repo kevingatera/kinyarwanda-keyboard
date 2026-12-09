@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "current": {
+    "shipped": {"id": "dictionary", "title": "Kinyarwanda dictionary", "status": "shipped"},
+    "candidateRunId": "v2-clean",
+    "next": "Compare the GPU style tune with the clean CPU checkpoint, then try the strongest candidate on a phone."
+  },
+  "actors": {
+    "kevin": {"name": "Kevin Gatera", "role": "Direction and decisions", "shape": "circle", "color": "blue"},
+    "opus": {"name": "Claude Opus", "role": "Planning, review and infrastructure", "shape": "square", "color": "yellow"},
+    "sol": {"name": "GPT Sol", "role": "Data, training and evaluation", "shape": "diamond", "color": "green"}
+  },
+  "events": [
+    {
+      "id": "dictionary-direction", "date": "2026-12-07", "actor": "kevin", "kind": "decision",
+      "title": "Start with a dictionary",
+      "detail": "Kinyarwanda suggestions were poor. A dictionary would give the keyboard useful words even before it had a model."
+    },
+    {
+      "id": "dictionary-built", "date": "2026-12-07T21:46:53-05:00", "actor": "sol", "kind": "work",
+      "title": "Build the typing dictionary",
+      "detail": "Kinyarwanda Wikipedia supplied words and word pairs for the keyboard."
+    },
+    {
+      "id": "dictionary-shipped", "date": "2026-12-07", "actor": "opus", "kind": "shipped",
+      "title": "Ship the dictionary",
+      "detail": "After review, the dictionary went into the keyboard fork."
+    },
+    {
+      "id": "predictor-direction", "date": "2026-12-07", "actor": "kevin", "kind": "decision",
+      "title": "Give the keyboard a predictor",
+      "detail": "Use the English keyboard model as a starting point and prioritize English, Kinyarwanda and French."
+    },
+    {
+      "id": "warm-start-plan", "date": "2026-12-07", "actor": "opus", "kind": "work", "runId": "v1",
+      "title": "Keep the English starting point",
+      "detail": "Adapt the existing model and vocabulary so the result fits the same keyboard."
+    },
+    {
+      "id": "v1-build", "date": "2026-12-07T22:42:05-05:00", "actor": "sol", "kind": "work", "runId": "v1",
+      "title": "Implement the first predictor",
+      "detail": "The first version used 3.1 million words from Wikipedia and a parallel corpus."
+    },
+    {
+      "id": "v1-rejected", "date": "2026-12-07", "actor": "opus", "kind": "rejected", "runId": "v1",
+      "title": "Keep the dictionary in use",
+      "detail": "The predictor lost to the dictionary’s word-pair suggestions. Some evaluation phrases also appeared in training."
+    },
+    {
+      "id": "v2-rate-limit", "date": "2026-12-08", "actor": "sol", "kind": "false_start", "runId": "v2-rate-limit",
+      "title": "Restart after a rate limit",
+      "detail": "A service returned HTTP 429 during the job. Work resumed after the interruption."
+    },
+    {
+      "id": "v2-invalid", "date": "2026-12-08", "actor": "opus", "kind": "false_start", "runId": "v2-first",
+      "title": "Discard the first v2 results",
+      "detail": "A line-splitting bug changed the training examples, and repeated text overlapped with the test set."
+    },
+    {
+      "id": "v2-clean-data", "date": "2026-12-08T06:50:48-05:00", "actor": "sol", "kind": "work", "runId": "v2-clean",
+      "title": "Rebuild the data and train again",
+      "detail": "Version 2 uses 63.2 million words across 3.17 million Kinyarwanda sentences from MADLAD-400 and FineWeb-2. About 8% of the training mix is English."
+    },
+    {
+      "id": "style-direction", "date": "2026-12-08", "actor": "kevin", "kind": "decision",
+      "title": "Try learning my texting style",
+      "detail": "Use a small set of my own messages to see if the keyboard can better match how I write."
+    },
+    {
+      "id": "style-data", "date": "2026-12-08T12:15:53-05:00", "actor": "sol", "kind": "work",
+      "title": "Prepare the style examples",
+      "detail": "The style experiment uses about 1,500 of Kevin’s own messages. The messages stay private."
+    },
+    {
+      "id": "gpu-direction", "date": "2026-12-08", "actor": "kevin", "kind": "decision",
+      "title": "Move the style experiment to the home GPU",
+      "detail": "Use the RTX 2060 SUPER for the next round of training."
+    },
+    {
+      "id": "gpu-review", "date": "2026-12-08", "actor": "opus", "kind": "work",
+      "title": "Check how much memory the host can spare",
+      "detail": "Recommend 24 GB for the training VM to leave headroom for other VMs."
+    },
+    {
+      "id": "gpu-memory-choice", "date": "2026-12-08", "actor": "kevin", "kind": "decision",
+      "title": "Choose 24 GB for the VM",
+      "detail": "Leave memory available for other services on the host."
+    },
+    {
+      "id": "gpu-vm-ready", "date": "2026-12-08", "actor": "opus", "kind": "work",
+      "title": "Resize and restart the VM",
+      "detail": "Give the training VM 24 GB of memory and bring it back online."
+    },
+    {
+      "id": "v2-clean-plateau", "date": "2026-12-08", "actor": "sol", "kind": "work", "runId": "v2-clean",
+      "title": "Pause when the clean run stops improving",
+      "detail": "At step 54,000, the trainer stopped its first phase after eight checks without enough improvement in held-out loss."
+    },
+    {
+      "id": "v2-clean-resume", "date": "2026-12-08", "actor": "sol", "kind": "work", "runId": "v2-clean",
+      "title": "Resume with smaller updates",
+      "detail": "The next phase resumed from the saved checkpoint at one-third of the original learning rate."
+    },
+    {
+      "id": "gpu-style", "date": "2026-12-08", "actor": "sol", "kind": "work",
+      "title": "Set up the GPU style fine-tune",
+      "detail": "Compare style accuracy and general Kinyarwanda accuracy before picking a checkpoint."
+    },
+    {
+      "id": "phone-testing", "date": null, "actor": "sol", "kind": "pending",
+      "title": "Test on a phone",
+      "detail": "Compare the dictionary by itself with the model and dictionary together."
+    }
+  ]
+}

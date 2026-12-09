@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kinyarwanda keyboard training</title>
+</head>
+<body>
+  <h1>Kinyarwanda keyboard training</h1>
+  <p id="runs" role="status">Loading training runs…</p>
+  <script>
+    const output = document.querySelector('#runs')
+
+    async function refreshRuns() {
+      try {
+        const response = await fetch('runs.json', {cache: 'no-store'})
+        if (!response.ok) throw new Error('Training data unavailable')
+        const {runs} = await response.json()
+        const label = runs.length === 1 ? 'training run' : 'training runs'
+        output.textContent = `${runs.length} ${label}`
+      } catch {
+        output.textContent = 'Training runs are temporarily unavailable.'
+      }
+    }
+
+    refreshRuns()
+    setInterval(refreshRuns, 60_000)
+  </script>
+</body>
+</html>
