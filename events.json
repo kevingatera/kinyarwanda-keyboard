@@ -8,7 +8,8 @@
   "actors": {
     "kevin": {"name": "Me", "subject": "I", "role": "Direction and decisions", "shape": "circle", "color": "blue"},
     "opus": {"name": "Claude Opus", "role": "Planning, review and infrastructure", "shape": "square", "color": "yellow"},
-    "sol": {"name": "GPT Sol", "role": "Data, training and testing", "shape": "diamond", "color": "green"}
+    "sol": {"name": "GPT Sol", "role": "Data, training and testing", "shape": "diamond", "color": "green"},
+    "astra": {"name": "GPT Astra", "role": "Keyboard app changes", "shape": "triangle"}
   },
   "events": [
     {
@@ -120,6 +121,21 @@
       "id": "v3-decision", "date": "2026-12-09", "actor": "opus", "kind": "decision", "runId": "v3-two-teachers",
       "title": "Keep version 2",
       "detail": "The Kinyarwanda model only runs while I type Kinyarwanda, so its English barely matters."
+    },
+    {
+      "id": "v4-english", "date": "2026-12-09", "actor": "sol", "kind": "work", "runId": "v4-english",
+      "title": "Tune English for chat",
+      "detail": "FUTO's English model, tuned on everyday conversation. On my English messages the right next word made the top three 33% of the time, up from 31%."
+    },
+    {
+      "id": "v4-autocorrect", "date": "2026-12-09", "actor": "sol", "kind": "work", "runId": "v4-autocorrect",
+      "title": "Teach Kinyarwanda autocorrect",
+      "detail": "More typo practice, now that the model only needs Kinyarwanda. It fixes 73% of one-key typos, up from 57%, and still edges out version 2 on suggestions."
+    },
+    {
+      "id": "per-word-switching", "date": "2026-12-09", "actor": "astra", "kind": "work",
+      "title": "Switch models word by word",
+      "detail": "The keyboard used to run only my main language's model, so Kinyarwanda words in an English chat got none. Now each word goes to its own language's model. After \"murakoze\", an empty strip now offers \"cyane\"."
     },
     {
       "id": "phone-testing", "date": null, "actor": "kevin", "kind": "pending",

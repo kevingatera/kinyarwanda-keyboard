@@ -71,6 +71,7 @@ a { text-decoration-color: color-mix(in srgb, var(--blue) 45%, transparent); tex
 a:hover { text-decoration-color: var(--blue); }
 .who-opus { box-shadow: inset 0 -2px 0 var(--yellow); }
 .who-sol { box-shadow: inset 0 -2px 0 var(--green-soft); }
+.who-astra { box-shadow: inset 0 -2px 0 var(--ink); }
 .tapped { background: var(--yellow-wash); box-shadow: inset 0 -0.2em 0 var(--yellow); font-weight: 600; padding: 0 0.1em; }
 code, .tok { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
@@ -225,6 +226,7 @@ figcaption { font-size: 0.92rem; color: var(--quiet); margin-top: 0.7rem; max-wi
 .shape { flex: none; width: 12px; height: 12px; background: var(--c, var(--ink)); border: 1.5px solid var(--ink); display: inline-block; position: relative; top: 1px; }
 .shape.circle { border-radius: 50%; }
 .shape.diamond { transform: rotate(45deg) scale(0.85); }
+.shape.triangle { border: 0; width: 13px; height: 12px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .shape.log { width: 7px; height: 7px; border: 0; background: var(--quiet); border-radius: 50%; margin: 0 2.5px; }
 .day { display: grid; gap: 0 2rem; }
 @media (min-width: 900px) {
@@ -476,7 +478,7 @@ footer p { max-width: 40rem; }
 <section class="people" aria-labelledby="who">
   <div class="prose">
     <h2 id="who">Who did what</h2>
-    <p>Three of us. I set the direction and made the calls. <span class="who-opus">Claude Opus</span> planned, reviewed and ran the infrastructure. <span class="who-sol">GPT Sol</span> built the data, trained the models and wrote the tests.</p>
+    <p>Four of us. I set the direction and made the calls. <span class="who-opus">Claude Opus</span> planned, reviewed and ran the infrastructure. <span class="who-sol">GPT Sol</span> built the data, trained the models and wrote the tests. <span class="who-astra">GPT Astra</span> changed the keyboard app itself.</p>
   </div>
   <p class="hint" id="cast-hint">Tap a name to filter, or an event to open it.</p>
   <div class="cast" id="cast" role="group" aria-label="Show events by"></div>
